@@ -234,17 +234,18 @@ function layer(i, scale = 1, offset = 0, opacity = 1) {
   ctx.restore();
 }
 // Shrink the entire previous composition, including its inset photos.
+const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 function stack(index, progress, depth = 0) {
   layer(index, zoom.checked ? 1 + 0.12 * (1 - progress) : 1);
   if (!index || depth === 3) return;
-  const direction = index % 2 ? -1 : 1;
+  const [xDirection, yDirection] = corners[(index - 1) % corners.length];
   const size = Math.pow(0.175, progress);
   const travel = Math.min(0.32 * progress, (1 - size) / 2 - 0.025);
-  const rise = 0.25 * progress + 0.015 * Math.sin(progress * Math.PI * 4);
+  const wobble = 0.015 * Math.sin(progress * Math.PI * 4);
   ctx.save();
   ctx.translate(
-    w * (0.5 + direction * travel - size / 2),
-    h * (0.5 - rise - size / 2),
+    w * (0.5 + xDirection * travel - size / 2),
+    h * (0.5 + yDirection * (travel + wobble) - size / 2),
   );
   ctx.scale(size, size);
   ctx.beginPath();

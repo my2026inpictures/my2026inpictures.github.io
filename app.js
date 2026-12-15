@@ -60,7 +60,12 @@ let w,
   recording,
   dragged,
   loading = false;
-const total = () => photos.length * speed.value;
+const fps = 24;
+function total() {
+  if (effect.selectedIndex !== 0 || photos.length < 2) return photos.length * speed.value;
+  // The final photo is revealed under the preceding one, then held briefly.
+  return Math.round((photos.length - 1) * speed.value * fps + 4) / fps;
+}
 const stamp = (s) =>
   [Math.floor(s / 60), Math.floor(s % 60)]
     .map((n) => String(n).padStart(2, "0"))
@@ -293,6 +298,7 @@ function update() {
     stamp(tenths / 10) + (tenths % 10 ? "." + (tenths % 10) : "");
   seconds.value = speed.value;
   sizeOutput.value = endSize.value + "%";
+  zoom.parentElement.hidden = effect.selectedIndex === 0;
   sizeLabel.hidden = effect.selectedIndex !== 0;
   seek.max = total() || 1;
   t = Math.min(t, total());
@@ -311,11 +317,11 @@ settings.oninput = () => {
   stop();
   update();
 };
-function layer(i, scale = 1, offset = 0, opacity = 1) {
+function layer(i, scale = 1, offset = 0, opacity = 1, vertical = 0) {
   const img = photos[i].picture;
   ctx.save();
   ctx.globalAlpha = opacity;
-  ctx.translate(w * (0.5 + offset), h / 2);
+  ctx.translate(w * (0.5 + offset), h * (0.5 + vertical));
   ctx.scale(scale, scale);
   ctx.beginPath();
   ctx.rect(-w / 2, -h / 2, w, h);
@@ -334,50 +340,66 @@ function layer(i, scale = 1, offset = 0, opacity = 1) {
   } else paint(cover);
   ctx.restore();
 }
-// Each path bends toward a different point in the available space.
-// Coordinates are fractions of the space left around the shrinking image.
+// Outgoing top-left positions measured in the 960 × 720 reference.
+// Each row describes one transition, with a new pose every four frames.
 const shrinkPaths = [
-  [.50, .66, .86, .11],
-  [.40, .50, .27, .71],
-  [.55, .50, .77, .08],
-  [.50, .66, .16, .43],
-  [.43, .50, .65, .79],
-  [.60, .45, .75, .08],
-  [.40, .55, .16, .80],
+  [[94, 92], [217, 107], [291, 114], [399, 126], [471, 111], [558, 108], [616, 82], [684, 67]],
+  [[75, 71], [125, 143], [157, 181], [193, 247], [199, 277], [218, 327], [213, 350], [219, 386]],
+  [[113, 78], [185, 98], [284, 112], [373, 137], [418, 123], [489, 122], [515, 104], [573, 90]],
+  [[94, 92], [122, 140], [154, 198], [170, 210], [165, 242], [162, 245], [143, 267], [129, 268]],
+  [[75, 71], [170, 152], [219, 219], [306, 272], [343, 329], [410, 368], [438, 414], [485, 445]],
+  [[113, 78], [153, 126], [205, 139], [270, 154], [270, 164], [301, 158], [291, 165], [307, 149]],
+  [[94, 92], [218, 150], [302, 179], [388, 234], [470, 255], [539, 293], [606, 303], [663, 327]],
+  [[75, 71], [106, 161], [117, 216], [136, 298], [121, 345], [123, 412], [98, 452], [85, 504]],
+  [[113, 78], [165, 102], [243, 105], [322, 118], [343, 104], [395, 91], [401, 75], [441, 51]],
+  [[94, 92], [210, 165], [300, 201], [370, 267], [450, 300], [505, 349], [572, 373], [618, 406]],
+  [[75, 71], [117, 98], [175, 112], [174, 130], [200, 124], [185, 129], [193, 115], [174, 110]],
+  [[113, 78], [207, 159], [244, 231], [261, 274], [312, 337], [317, 381], [356, 426], [351, 465]],
+  [[94, 92], [223, 124], [302, 139], [408, 169], [487, 167], [573, 181], [638, 168], [707, 169]],
+  [[75, 71], [101, 136], [123, 169], [127, 231], [118, 253], [106, 300], [85, 315], [63, 346]],
+];
+// The incoming crop alternates direction. Distances are measured from
+// the near edge, before mirroring, in the same reference coordinates.
+const cropX = [
+  [135, 139, 86, 101, 68, 62, 16, 0],
+  [85, 89, 101, 75, 78, 35, 29, 0],
+  [235, 166, 175, 131, 120, 76, 54, 0],
+];
+const cropY = [
+  [326, 293, 259, 182, 156, 88, 25, 0],
+  [307, 291, 211, 198, 130, 110, 50, 0],
+  [401, 360, 301, 194, 145, 119, 57, 0],
 ];
 
-function stack(index, progress, end, depth = 0) {
-  const [fromX, fromY, toX, toY] = shrinkPaths[index % shrinkPaths.length];
-  const size = Math.pow(end, progress);
-  const gap = 1 - size;
+function stack(index, pose, end, depth = 0) {
+  const [x, y] = shrinkPaths[index % shrinkPaths.length][pose - 1];
+  const size = Math.pow(end, pose / 8);
+  const distance = (1 - size) / (1 - Math.pow(0.175, pose / 8));
   ctx.save();
-  ctx.translate(
-    w * gap * (fromX + (toX - fromX) * progress),
-    h * gap * (fromY + (toY - fromY) * progress),
-  );
+  ctx.translate(w * x / 960 * distance, h * y / 720 * distance);
   ctx.scale(size, size);
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
   ctx.clip();
   layer(index);
-  // Carry the previous composition along so its insets keep moving too.
-  if (index && depth < 4) stack(index - 1, 1, end, depth + 1);
+  if (index && depth < 5) stack(index - 1, 8, end, depth + 1);
   ctx.restore();
 }
 
 function drawStack(i, p) {
-  // The reference holds each pose for four frames at 24 fps. Keep
-  // the eight poses in sync with the photo duration when speed changes.
-  const posesPerPhoto = 1.4 * 24 / 4;
-  const pose = Math.min(8, Math.floor(p * posesPerPhoto + 1e-8));
-  const progress = pose / 8;
-  const next = (i + 1) % photos.length;
-  const [,, targetX] = shrinkPaths[i % shrinkPaths.length];
-  const extra = (zoom.checked ? 0.36 : 0.24) * (1 - progress);
-  // Pan the incoming background in the same discrete beats. At the
-  // handoff its crop is identical to the new foreground's starting crop.
-  layer(next, 1 + extra, (0.5 - targetX) * extra);
-  stack(i, progress, Number(endSize.value) / 100);
+  const end = Number(endSize.value) / 100;
+  const pose = Math.min(8, Math.floor(p * 1.4 * fps / 4 + 1e-8));
+  if (!pose || i === photos.length - 1) {
+    layer(i);
+    if (i) stack(i - 1, 8, end);
+    return;
+  }
+  const scale = Math.pow(1.1278, 8 - pose);
+  const pad = (scale - 1) / 2;
+  const x = (pad - cropX[i % 3][pose - 1] / 960) * (i % 2 ? 1 : -1);
+  const y = (pad - cropY[i % 3][pose - 1] / 720) * (i % 4 === 0 || i % 4 === 3 ? 1 : -1);
+  layer(i + 1, scale, x, 1, y);
+  stack(i, pose, end);
 }
 function draw() {
   seek.value = t;
@@ -391,7 +413,8 @@ function draw() {
   }
   stage.classList.remove("demo");
   canvas.hidden = false;
-  const pos = Math.min(photos.length - 0.000001, t / speed.value),
+  const time = effect.selectedIndex === 0 ? Math.floor(t * fps + 1e-8) / fps : t;
+  const pos = Math.min(photos.length - 0.000001, time / speed.value),
     i = Math.floor(pos),
     p = pos - i;
   renderFrame(i, p);
@@ -495,7 +518,7 @@ function videoRect() {
 }
 function paintCaptions() {
   ctx.save();
-  ctx.font = "600 " + w * 0.037 + "px system-ui";
+  ctx.font = effect.selectedIndex === 0 ? "300 " + w * 0.04 + "px system-ui" : "600 " + w * 0.037 + "px system-ui";
   ctx.textAlign = "center";
   ctx.fillStyle = "white";
   ctx.shadowColor = "black";
@@ -567,6 +590,79 @@ removeTrack.onclick = () => {
   song.textContent = "";
   sound.textContent = "♫　Add music";
 };
+function showDownload(blob) {
+  const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+  download.href = URL.createObjectURL(blob);
+  download.download = "my-2026-in-pictures." + ext;
+  download.hidden = false;
+  state.textContent = "Your video is ready";
+  detail.textContent =
+    ext.toUpperCase() + " · " + (blob.size / 1e6).toFixed(1) + " MB";
+  cancel.textContent = "Close";
+}
+// Encode the silent rewind on a fixed clock. MediaRecorder remains the
+// fallback for music, unsupported encoders and other transitions.
+async function exportRewind() {
+  const job = {};
+  recording = job;
+  let encoder;
+  try {
+    const config = {
+      codec: w * h > 2097152 ? "avc1.420033" : "avc1.42002a",
+      width: w, height: h, framerate: fps,
+      bitrate: Math.min(9000000, Math.round(w * h * 6.6)),
+    };
+    const { supported } = await VideoEncoder.isConfigSupported(config);
+    if (recording !== job) return;
+    if (!supported) throw new Error("Encoder unavailable");
+    const target = new Mp4Muxer.ArrayBufferTarget();
+    const mux = new Mp4Muxer.Muxer({
+      target, fastStart: "in-memory",
+      video: { codec: "avc", width: w, height: h, frameRate: fps },
+    });
+    let failure;
+    encoder = new VideoEncoder({
+      output(chunk, metadata) { mux.addVideoChunk(chunk, metadata); },
+      error(error) { failure = error; },
+    });
+    encoder.configure(config);
+    const count = Math.round(total() * fps);
+    const stampUs = (n) => Math.round(n * 1e6 / fps);
+    for (let n = 0; n < count; n++) {
+      if (recording !== job) return;
+      if (failure) throw failure;
+      t = n / fps;
+      draw();
+      const image = new VideoFrame(canvas, {
+        timestamp: stampUs(n), duration: stampUs(n + 1) - stampUs(n),
+      });
+      try {
+        encoder.encode(image, { keyFrame: n % (fps * 2) === 0 });
+      } finally {
+        image.close();
+      }
+      if (n % 8 === 0 || encoder.encodeQueueSize > 12) {
+        detail.textContent = Math.floor(n * 100 / count) + "% · Keep this tab visible.";
+        do {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        } while (recording === job && encoder.encodeQueueSize > 12);
+      }
+    }
+    await encoder.flush();
+    if (recording !== job) return;
+    mux.finalize();
+    t = total();
+    draw();
+    showDownload(new Blob([target.buffer], { type: "video/mp4" }));
+    recording = null;
+  } catch {
+    if (recording !== job) return;
+    recording = null;
+    try { run(true); } catch { abort("Recording unavailable. Try a current Chrome or Safari browser."); }
+  } finally {
+    if (encoder && encoder.state !== "closed") encoder.close();
+  }
+}
 function run(exporting = false) {
   if (t >= total() || exporting) t = 0;
   draw();
@@ -582,7 +678,7 @@ function run(exporting = false) {
     source.connect(destination);
   }
   if (exporting) {
-    const stream = canvas.captureStream(30);
+    const stream = canvas.captureStream(effect.selectedIndex === 0 ? fps : 30);
     if (destination) stream.addTrack(destination.stream.getAudioTracks()[0]);
     const mimeType = [
       "video/mp4;codecs=avc1.42E028" + (buffer ? ",mp4a.40.2" : ""),
@@ -606,14 +702,7 @@ function run(exporting = false) {
       if (!chunks.length)
         return abort("No video recorded. Try another browser.");
       const blob = new Blob(chunks, { type: rec.mimeType });
-      const ext = rec.mimeType.includes("mp4") ? "mp4" : "webm";
-      download.href = URL.createObjectURL(blob);
-      download.download = "my-2026-in-pictures." + ext;
-      download.hidden = false;
-      state.textContent = "Your video is ready";
-      detail.textContent =
-        ext.toUpperCase() + " · " + (blob.size / 1e6).toFixed(1) + " MB";
-      cancel.textContent = "Close";
+      showDownload(blob);
     };
     recording = rec;
     rec.start();
@@ -653,7 +742,9 @@ exportBtn.onclick = () => {
   cancel.textContent = "Cancel";
   download.hidden = true;
   try {
-    run(true);
+    if (!buffer && effect.selectedIndex === 0 && window.VideoEncoder && window.Mp4Muxer) {
+      exportRewind();
+    } else run(true);
   } catch {
     abort("Recording unavailable. Try a current Chrome or Safari browser.");
   }

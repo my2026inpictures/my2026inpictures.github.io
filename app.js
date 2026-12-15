@@ -33,7 +33,6 @@ const {
   seek,
   clock,
   count,
-  duration,
   resolution,
   ratio,
   message,
@@ -41,7 +40,6 @@ const {
   choosePhotos,
   settings,
   sampleBadge,
-  dropBar,
   clearPhotos,
   sampleBtn,
   themeToggle,
@@ -72,6 +70,12 @@ const stamp = (s) =>
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 // The top navigation links to the page sections below the editor.
+document.querySelectorAll("[data-panel]").forEach((button) => {
+  button.onclick = () => {
+    stop();
+    document.getElementById(button.dataset.panel).showModal();
+  };
+});
 sound.onclick = () => {
   stop();
   music.showModal();
@@ -278,7 +282,7 @@ function timeline() {
     strip.append(box);
   });
   hint.textContent = sampleMode
-    ? "Sample preview — click any color or press Play. Add 10–15 photos to replace it."
+    ? "Press play to try the sample."
     : photos.length
       ? "Drag to reorder or select a photo to preview."
       : "Try 10–15 photos for a short recap.";
@@ -295,9 +299,7 @@ function update() {
   ratio.textContent = format.value;
   resolution.textContent = w + " × " + h;
   count.textContent = photos.length;
-  const tenths = Math.round(total() * 10);
-  duration.textContent =
-    stamp(tenths / 10) + (tenths % 10 ? "." + (tenths % 10) : "");
+  stage.style.aspectRatio = x + " / " + y;
   seconds.value = speed.value;
   sizeOutput.value = endSize.value + "%";
   zoom.parentElement.hidden = effect.selectedIndex === 0;
@@ -309,12 +311,9 @@ function update() {
     exportBtn.disabled =
       loading || !photos.length;
   empty.hidden = !!photos.length;
-  choosePhotos.hidden = photos.length > 0 && !sampleMode;
   choosePhotos.disabled = loading;
-  exportBtn.classList.toggle("secondary", sampleMode);
   sampleBadge.hidden = !sampleMode;
-  dropBar.hidden = !sampleMode;
-  clearPhotos.hidden = !photos.length;
+  clearPhotos.hidden = sampleMode || !photos.length;
   sampleBtn.hidden = !!photos.length;
   draw();
 }
@@ -582,18 +581,18 @@ track.onchange = async () => {
     await context.resume();
     buffer = await context.decodeAudioData(await file.arrayBuffer());
     song.textContent = file.name;
-    sound.textContent = "♫　Change music";
+    sound.textContent = "Edit music";
   } catch {
     song.textContent = "Could not read this audio. Try MP3.";
     buffer = null;
-    sound.textContent = "♫　Add music";
+    sound.textContent = "Music";
   }
 };
 removeTrack.onclick = () => {
   buffer = null;
   track.value = "";
   song.textContent = "";
-  sound.textContent = "♫　Add music";
+  sound.textContent = "Music";
 };
 function showDownload(blob) {
   const ext = blob.type.includes("mp4") ? "mp4" : "webm";
@@ -613,6 +612,16 @@ async function exportRewind() {
   recording = job;
   let encoder;
   try {
+    if (!window.Mp4Muxer) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.onload = resolve;
+        script.onerror = reject;
+        script.src = "mp4-muxer.js";
+        document.head.append(script);
+      });
+      if (recording !== job) return;
+    }
     const config = {
       codec: w * h > 2097152 ? "avc1.420033" : "avc1.42002a",
       width: w, height: h, framerate: fps,
@@ -771,7 +780,7 @@ exportBtn.onclick = () => {
   cancel.textContent = "Cancel";
   download.hidden = true;
   try {
-    if (!buffer && effect.selectedIndex === 0 && window.VideoEncoder && window.Mp4Muxer) {
+    if (!buffer && effect.selectedIndex === 0 && window.VideoEncoder) {
       exportRewind();
     } else run(true);
   } catch {

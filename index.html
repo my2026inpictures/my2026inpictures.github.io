@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>My 2026 in Pictures: Free Photo to Video Maker</title>
+    <title>My 2026 in Pictures: Free Year in Review Video Maker</title>
     <meta
       name="description"
-      content="Make your 2026 in pictures. Turn 2026 photos into a video with music and captions. Free, in your browser, and your photos are never uploaded."
+      content="Make a free 2026 recap video from your photos. Add music, captions and a stop-motion rewind, then export in 1080p. No sign-up or photo uploads."
     />
     <link rel="canonical" href="https://my2026inpictures.github.io/" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
@@ -23,14 +23,14 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath fill='white' d='M5 16 16 8v16zm11 0L27 8v16z'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ed3b94'/%3E%3Cpath fill='white' d='M5 16 16 8v16zm11 0L27 8v16z'/%3E%3C/svg%3E"
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="my2026inpictures" />
     <meta property="og:locale" content="en_US" />
     <meta
       property="og:title"
-      content="My 2026 in Pictures: Free Photo to Video Maker"
+      content="My 2026 in Pictures: Free Year in Review Video Maker"
     />
     <meta
       property="og:description"
@@ -50,7 +50,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="My 2026 in Pictures: Free Photo to Video Maker"
+      content="My 2026 in Pictures: Free Year in Review Video Maker"
     />
     <meta
       name="twitter:description"
@@ -60,7 +60,7 @@
       name="twitter:image"
       content="https://my2026inpictures.github.io/og-image.jpg"
     />
-    <link rel="stylesheet" href="style.css?v=16" />
+    <link rel="stylesheet" href="style.css?v=17" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -91,7 +91,7 @@
           },
           {
             "@type": "FAQPage",
-            "@id": "https://my2026inpictures.github.io/how-to#faq",
+            "@id": "https://my2026inpictures.github.io/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
@@ -130,7 +130,7 @@
                 "name": "How many photos should a year-in-review video have?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "About 10 to 15 photos, or roughly 15 to 21 seconds at 1.4 seconds per photo."
+                  "text": "Try 10 to 15 photos. With the default rewind effect, 15 photos make a 20-second video."
                 }
               }
             ]
@@ -149,12 +149,9 @@
         ><strong>my2026inpictures</strong></a
       >
       <nav aria-label="Main">
-        <a href="#editor" aria-current="page"
-          ><span aria-hidden="true">▧　</span>Editor</a
-        ><a href="#guide"><span aria-hidden="true">ⓘ　</span>How it works</a
-        ><a href="#faq"><span aria-hidden="true">?　</span>FAQ</a>
+        <a href="#guide">How it works</a>
+        <a href="#faq">FAQ</a>
       </nav>
-      <small>Local processing<br />Your files stay on this device.</small>
       <button
         id="themeToggle"
         class="theme-toggle"
@@ -198,44 +195,26 @@
     <main id="main">
       <section id="editor" class="editor" aria-labelledby="editor-title">
         <div class="inner">
-          <header class="bar">
-            <div>
-              <h1 id="editor-title">
-                My <span class="accent-year">2026</span> in pictures
-              </h1>
-              <p class="lede">
-                Pick your favorite moments. Add a soundtrack and make your year in pictures.
-              </p>
+          <div class="library">
+            <h1 id="editor-title">My <span class="accent-year">2026</span> <br>in pictures</h1>
+            <p class="lede">Turn your favorite photos into a year in review with music and captions.</p>
+            <button id="choosePhotos" class="add blue" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Add photos
+            </button>
+            <p id="message" role="status"></p>
+            <div id="strip" aria-label="Photo order" role="group"></div>
+            <div class="library-note">
+              <small id="hint"></small>
+              <button id="sampleBtn" hidden>Load sample</button>
+              <button id="clearPhotos" hidden>Clear</button>
             </div>
-            <div class="editor-actions">
-              <button id="choosePhotos" class="add blue" type="button">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                Add photos
-              </button>
-              <button id="exportBtn" class="blue" disabled>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-                Export video
-              </button>
-            </div>
-          </header>
-          <p id="message" role="status" aria-live="polite"></p>
-          <div class="metrics">
-            <article>Photos<b id="count">0</b></article>
-            <article>Duration<b id="duration">00:00</b></article>
-            <article>Resolution<b id="resolution"></b></article>
           </div>
-          <div class="layout">
-            <div class="left">
-              <section aria-labelledby="preview-title">
-                <h2 id="preview-title">
-                  Preview
-                  <span class="preview-meta">
-                    <span id="sampleBadge" class="sample-badge" hidden
-                      >Sample</span
-                    >
-                    <small id="ratio"></small>
-                  </span>
-                </h2>
+          <div class="viewer">
+            <div class="preview-label">
+              <span><span id="sampleBadge" hidden>Sample · </span><span id="count">0</span> photos</span>
+              <span><span id="ratio"></span> · <span id="resolution"></span></span>
+            </div>
                 <div id="stage">
                   <button
                     id="empty"
@@ -274,29 +253,15 @@
                     disabled
                   /><small id="clock">00:00 / 00:00</small>
                 </div>
-              </section>
-              <section aria-labelledby="timeline-title">
-                <h2 id="timeline-title">
-                  Timeline
-                  <span class="timeline-actions">
-                    <button id="sampleBtn" type="button" hidden>
-                      Load sample
-                    </button>
-                    <button id="clearPhotos" type="button" hidden>Clear</button>
-                    <button class="add blue" type="button">
-                      ＋ Add photos
-                    </button>
-                  </span>
-                </h2>
-                <button id="dropBar" class="drop-bar add" type="button" hidden>
-                  <span>Drop photos here to replace the sample</span>
-                  <span class="drop-pill">Choose photos</span>
-                </button>
-                <div id="strip"></div>
-                <small id="hint">Try 10–15 photos for a short recap.</small>
-              </section>
+            <div class="tools">
+              <button data-panel="options">Video settings</button>
+              <button data-panel="words">Captions</button>
+              <button id="sound">Music</button>
+              <button id="exportBtn" class="blue" disabled>Export video</button>
             </div>
-            <section id="settings" aria-labelledby="settings-title">
+          </div>
+          <div id="settings">
+            <dialog id="options" aria-labelledby="settings-title">
               <h2 id="settings-title">Video settings</h2>
               <label
                 >Format<select id="format">
@@ -349,10 +314,11 @@
                   value="17.5"
               /></label>
               <label><input type="checkbox" id="zoom" /> Slow zoom</label>
-              <hr />
-              <h2>
-                Captions <button id="resetPositions">Reset positions</button>
-              </h2>
+              <button class="blue close">Done</button>
+            </dialog>
+            <dialog id="words" aria-labelledby="words-title">
+              <h2 id="words-title">Captions</h2>
+              <p>You can also drag the text directly on the preview.</p>
               <label
                 >Caption 1<input id="a" maxlength="30" value="my 2026"
               /></label>
@@ -395,16 +361,16 @@
                     value="50"
                 /></label>
               </div>
-              <button id="sound">
-                <span aria-hidden="true">♫　</span>Add music
-              </button>
-            </section>
+              <button id="resetPositions">Reset positions</button>
+              <button class="blue close">Done</button>
+            </dialog>
           </div>
+          <p class="local-note">Your photos stay on this device. No account needed.</p>
         </div>
       </section>
       <section id="guide" class="content" aria-labelledby="guide-title">
         <div class="inner">
-          <h2 id="guide-title">How to make your 2026 in pictures video</h2>
+          <h2 id="guide-title">How to make a 2026 recap video</h2>
           <ol class="steps">
             <li>
               <h3>Add 10 to 15 photos</h3>
@@ -412,11 +378,11 @@
             </li>
             <li>
               <h3>Pick a format</h3>
-              <p>4:3, 16:9, 9:16 for Reels or Stories, or 1:1.</p>
+              <p>Open Video settings. Choose 9:16 for Reels and Stories, 16:9 for widescreen, 4:3 for classic or 1:1 for square.</p>
             </li>
             <li>
               <h3>Add captions and music</h3>
-              <p>Type your words, drag them into place, add an MP3.</p>
+              <p>Open Captions to edit the text. Drag it into place on the preview, then choose Music to add a track.</p>
             </li>
             <li>
               <h3>Export</h3>
@@ -458,8 +424,7 @@
               How many photos should a year-in-review video have?
             </summary>
             <p>
-              About 10 to 15 photos, or roughly 15 to 21 seconds at 1.4 seconds
-              per photo.
+              Try 10 to 15 photos. With the default rewind effect, 15 photos make a 20-second video.
             </p>
           </details>
         </div>
@@ -505,7 +470,6 @@
       <a hidden id="download">Download video</a>
       <button id="cancel">Cancel</button>
     </dialog>
-    <script src="mp4-muxer.js"></script>
-    <script src="app.js?v=16"></script>
+    <script src="app.js?v=17"></script>
   </body>
 </html>

@@ -44,6 +44,7 @@ const {
   clearPhotos,
   sampleBtn,
   themeToggle,
+  themeLabel,
 } = Object.fromEntries(
   [...document.querySelectorAll("[id]")].map((el) => [el.id, el]),
 );
@@ -92,7 +93,7 @@ const activeTheme = () =>
 function syncThemeButton() {
   if (!themeToggle) return;
   const dark = activeTheme() === "dark";
-  themeToggle.textContent = dark ? "☀ Light" : "☾ Dark";
+  if (themeLabel) themeLabel.textContent = dark ? "Light" : "Dark";
   themeToggle.setAttribute(
     "aria-label",
     dark ? "Switch to light mode" : "Switch to dark mode",

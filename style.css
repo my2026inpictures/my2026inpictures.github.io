@@ -177,6 +177,9 @@ body {
   text-align: right;
 }
 .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   flex: none;
   background: var(--bg);
   color: var(--text-label);
@@ -186,6 +189,27 @@ body {
 }
 .theme-toggle:hover {
   color: var(--text-strong);
+}
+.theme-toggle svg {
+  display: block;
+  flex: none;
+}
+.theme-toggle .icon-sun {
+  display: none;
+}
+:root[data-theme="dark"] .theme-toggle .icon-sun {
+  display: block;
+}
+:root[data-theme="dark"] .theme-toggle .icon-moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon {
+    display: none;
+  }
 }
 .inner {
   max-width: 1680px;
@@ -475,7 +499,12 @@ hr {
 }
 #strip.sample-grid .sample-tile {
   position: relative;
+  display: block;
+  width: 100%;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   border-radius: 8px;
   overflow: hidden;
   cursor: pointer;
@@ -531,6 +560,15 @@ dialog {
 }
 dialog::backdrop {
   background: var(--backdrop);
+}
+.upload-choices {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+}
+.upload-choices button {
+  width: 100%;
+  text-align: left;
 }
 #message {
   color: var(--warn);

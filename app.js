@@ -231,6 +231,37 @@ function layer(i, scale = 1, offset = 0, opacity = 1) {
   } else paint(cover);
   ctx.restore();
 }
+// Shrink the entire previous composition, including its inset photos.
+function stack(index, progress, depth = 0) {
+  layer(index, zoom.checked ? 1 + 0.12 * (1 - progress) : 1);
+  if (!index || depth === 3) return;
+  const direction = index % 2 ? -1 : 1;
+  const size = Math.pow(0.175, progress);
+  const travel = Math.min(0.32 * progress, (1 - size) / 2 - 0.025);
+  const rise = 0.25 * progress + 0.015 * Math.sin(progress * Math.PI * 4);
+  ctx.save();
+  ctx.translate(
+    w * (0.5 + direction * travel - size / 2),
+    h * (0.5 - rise - size / 2),
+  );
+  ctx.scale(size, size);
+  ctx.beginPath();
+  ctx.rect(0, 0, w, h);
+  ctx.clip();
+  stack(index - 1, 1, depth + 1);
+  ctx.restore();
+}
+
+function drawStack(i, p) {
+  const tick = Math.min(Number(step.value), Number(speed.value) / 8);
+  const remaining = (1 - p) * Number(speed.value);
+  if (i === photos.length - 1 || remaining > 8 * tick) {
+    stack(i, 1);
+    return;
+  }
+  const phase = Math.min(8, Math.max(1, 9 - Math.ceil(remaining / tick)));
+  stack(i + 1, phase / 8);
+}
 function draw() {
   seek.value = t;
   clock.textContent = stamp(t) + " / " + stamp(total());
@@ -245,19 +276,11 @@ function draw() {
   );
   ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, w, h);
-  if (!f || i === photos.length - 1 || effect.selectedIndex === 4) layer(i, z);
+  if (effect.selectedIndex === 0) drawStack(i, p);
+  else if (!f || i === photos.length - 1 || effect.selectedIndex === 4)
+    layer(i, z);
   else
     switch (effect.selectedIndex) {
-      case 0: {
-        layer(i + 1);
-        let n = Math.max(
-          1,
-          Math.min(5, Math.floor((speed.value * 0.5) / step.value)),
-        );
-        let remaining = Math.ceil(((1 - p) * speed.value) / step.value);
-        layer(i, z * Math.min(1, remaining / (n + 1)));
-        break;
-      }
       case 1:
         layer(i, z);
         layer(i + 1, 1, 0, f);

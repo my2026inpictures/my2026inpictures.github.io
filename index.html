@@ -51,7 +51,7 @@
       name="twitter:image"
       content="https://my2026inpictures.github.io/og-image.jpg"
     />
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=6" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -173,17 +173,22 @@
                   Preview <small id="ratio"></small>
                 </h2>
                 <div id="stage">
-                  <div id="empty">
+                  <button
+                    id="empty"
+                    class="add"
+                    type="button"
+                    aria-label="Add photos to create your video"
+                  >
                     <img
                       id="artwork"
                       src="gallery-dark.svg"
                       width="612"
                       height="612"
-                      alt="Gallery of stacked photo cards"
+                      alt=""
                     />
-                    <p>Drop photos here to create your video.</p>
-                    <button class="blue add">＋　Add photos</button>
-                  </div>
+                    <span class="empty-prompt">Drop photos here to create your video.</span>
+                    <span class="blue empty-action">＋　Add photos</span>
+                  </button>
                   <canvas id="canvas" hidden aria-label="Video preview"></canvas>
                 </div>
                 <div class="player">

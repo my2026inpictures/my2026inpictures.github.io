@@ -476,30 +476,19 @@ function showPoster() {
 function demoDraw(target) {
   const frame = demoSlots[0] || posterPhoto;
   if (!frame) return false;
+  // Paint the full-resolution frame once; later resizes are covered by
+  // the image being stretched with CSS to whatever size the preview becomes.
   if (!demoSlots.drawn) {
     target.fillStyle = "#111114";
     target.fillRect(0, 0, w, h);
-    const scale = Math.max(w / frame.thumb.width, h / frame.thumb.height);
-    const dw = frame.thumb.width * scale,
-      dh = frame.thumb.height * scale;
-    target.drawImage(frame.thumb, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    const image = frame.picture,
+      scale = Math.max(w / image.width, h / image.height);
+    const dw = image.width * scale,
+      dh = image.height * scale;
+    target.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    demoSlots.drawn = true;
   }
-  demoSlots.drawn = true;
   if (target === ctx) target.canvas.removeAttribute("hidden");
-  return true;
-}
-function tiled(target, image) {
-  const box = target.canvas.getBoundingClientRect(),
-    rect = canvas.getBoundingClientRect();
-  if (!box.width || !box.height || !rect.width || !rect.height) return false;
-  const scale = Math.min(rect.width / w, rect.height / h);
-  const dw = w * scale,
-    dh = h * scale;
-  const left = rect.left - box.left + (rect.width - dw) / 2;
-  const top = rect.top - box.top + (rect.height - dh) / 2;
-  target.fillStyle = "#000";
-  target.fillRect(0, 0, box.width, box.height);
-  target.drawImage(image, left, top, dw, dh);
   return true;
 }
 function videoRect() {

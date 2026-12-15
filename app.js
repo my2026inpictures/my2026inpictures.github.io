@@ -265,7 +265,10 @@ function drawStack(i, p) {
 function draw() {
   seek.value = t;
   clock.textContent = stamp(t) + " / " + stamp(total());
-  if (!photos.length) return;
+  if (!photos.length) {
+    captions.forEach((c) => (c.handle.hidden = true));
+    return;
+  }
   const pos = Math.min(photos.length - 0.000001, t / speed.value),
     i = Math.floor(pos),
     p = pos - i;
@@ -294,16 +297,116 @@ function draw() {
         layer(i + 1, 1.3 - 0.3 * f, 0, f);
         break;
     }
+  paintCaptions();
+}
+
+const captions = [a, b].map((input) => {
+  const handle = document.createElement("div");
+  handle.className = "captionHandle";
+  handle.hidden = true;
+  stage.append(handle);
+  const axes = ["x", "y"].map((axis) =>
+    document.getElementById(input.id + axis),
+  );
+  function readout() {
+    for (const control of axes)
+      document.getElementById(control.id + "o").value = control.value + "%";
+  }
+  axes.forEach((control) =>
+    control.addEventListener("input", (e) => {
+      e.stopPropagation();
+      stop();
+      readout();
+      draw();
+    }),
+  );
+  let drag;
+  handle.onpointerdown = (e) => {
+    if (e.button !== 0 || recording) return;
+    stop();
+    handle.setPointerCapture(e.pointerId);
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      cx: parseFloat(handle.style.left),
+      cy: parseFloat(handle.style.top),
+    };
+  };
+  handle.onlostpointercapture = () => (drag = null);
+  handle.onpointermove = (e) => {
+    if (!drag || !handle.hasPointerCapture(e.pointerId)) return;
+    const { width, height, left, top } = videoRect();
+    axes[0].value = Math.round(
+      (100 * (drag.cx + e.clientX - drag.x - left)) / width,
+    );
+    axes[1].value = Math.round(
+      (100 * (drag.cy + e.clientY - drag.y - top)) / height,
+    );
+    readout();
+    draw();
+  };
+  return { input, axes, handle, readout };
+});
+document.getElementById("resetPositions").onclick = () => {
+  stop();
+  for (const { axes, readout } of captions) {
+    axes.forEach((control) => (control.value = control.defaultValue));
+    readout();
+  }
+  draw();
+};
+function videoRect() {
+  const scale = Math.min(canvas.clientWidth / w, canvas.clientHeight / h);
+  const width = w * scale,
+    height = h * scale;
+  return {
+    scale,
+    width,
+    height,
+    left: (stage.clientWidth - width) / 2,
+    top: (stage.clientHeight - height) / 2,
+  };
+}
+function paintCaptions() {
   ctx.save();
   ctx.font = "600 " + w * 0.037 + "px system-ui";
+  ctx.textAlign = "center";
   ctx.fillStyle = "white";
   ctx.shadowColor = "black";
   ctx.shadowBlur = 10;
-  ctx.fillText(a.value, w * 0.045, h * 0.92, w * 0.43);
-  ctx.textAlign = "right";
-  ctx.fillText(b.value, w * 0.955, h * 0.92, w * 0.43);
+  const rect = videoRect();
+  for (const { input, axes, handle } of captions) {
+    const text = input.value.trim();
+    handle.hidden = !text;
+    if (!text) continue;
+    const m = ctx.measureText(text);
+    const width = Math.min(m.width, w * 0.43);
+    const height = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    const edge = (percent, extent, size) =>
+      Math.max(
+        size / 2 + 3,
+        Math.min(extent - size / 2 - 3, (percent * extent) / 100),
+      );
+    const x = edge(axes[0].value, w, width),
+      y = edge(axes[1].value, h, height);
+    ctx.fillText(
+      text,
+      x,
+      y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2,
+      w * 0.43,
+    );
+    Object.assign(handle.style, {
+      left: rect.left + x * rect.scale + "px",
+      top: rect.top + y * rect.scale + "px",
+      width: width * rect.scale + 14 + "px",
+      height: height * rect.scale + 16 + "px",
+    });
+  }
   ctx.restore();
 }
+new ResizeObserver(() => {
+  if (photos.length && !frame && !recording) draw();
+}).observe(stage);
 seek.oninput = () => {
   stop();
   t = +seek.value;

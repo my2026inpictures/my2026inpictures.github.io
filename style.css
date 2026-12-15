@@ -318,3 +318,31 @@ dialog::backdrop {
     min-height: 44px;
   }
 }
+#stage {
+  position: relative;
+  overflow: hidden;
+}
+.captionHandle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 34px;
+  min-height: 34px;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 4px;
+}
+.captionHandle:hover,
+.captionHandle:active {
+  outline: 1px dashed white;
+  background: #2563eb22;
+}
+.captionHandle:active {
+  cursor: grabbing;
+}
+.coordinates label {
+  font-size: 12px;
+}
+#resetPositions {
+  font-size: 12px;
+  padding: 6px 9px;
+}

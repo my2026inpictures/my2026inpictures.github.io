@@ -156,11 +156,51 @@
           /></label>
           <label><input type="checkbox" id="zoom" /> Slow zoom</label>
           <hr />
-          <h2>Captions</h2>
-          <div class="pair">
-            <label>Left<input id="a" maxlength="30" value="my 2026" /></label
-            ><label
-              >Right<input id="b" maxlength="30" value="in pictures"
+          <h2>Captions <button id="resetPositions">Reset positions</button></h2>
+          <small
+            >Drag each caption in the preview or adjust its position
+            below.</small
+          >
+          <label
+            >Caption 1<input id="a" maxlength="30" value="my 2026"
+          /></label>
+          <div class="pair coordinates">
+            <label
+              >Horizontal <output id="axo">15%</output
+              ><input
+                type="range"
+                aria-label="Caption 1 horizontal"
+                id="ax"
+                value="15"
+            /></label>
+            <label
+              >Vertical <output id="ayo">50%</output
+              ><input
+                type="range"
+                aria-label="Caption 1 vertical"
+                id="ay"
+                value="50"
+            /></label>
+          </div>
+          <label
+            >Caption 2<input id="b" maxlength="30" value="in pictures"
+          /></label>
+          <div class="pair coordinates">
+            <label
+              >Horizontal <output id="bxo">85%</output
+              ><input
+                type="range"
+                aria-label="Caption 2 horizontal"
+                id="bx"
+                value="85"
+            /></label>
+            <label
+              >Vertical <output id="byo">50%</output
+              ><input
+                type="range"
+                aria-label="Caption 2 vertical"
+                id="by"
+                value="50"
             /></label>
           </div>
           <button id="sound">♫　Add music</button>

@@ -335,41 +335,43 @@ function layer(i, scale = 1, offset = 0, opacity = 1) {
   ctx.restore();
 }
 // Shrink the entire previous composition, including its inset photos.
-const corners = [
-  [-1, -1],
-  [1, -1],
-  [1, 1],
-  [-1, 1],
+// Normalized frame centers sampled from the rewind clip. Each beat
+// keeps about 80% of the previous width, ending at 17.5%.
+const shrinkPaths = [
+  [[.50,.53],[.55,.47],[.57,.42],[.63,.38],[.66,.32],[.72,.28],[.75,.22],[.80,.18]],
+  [[.48,.50],[.43,.51],[.41,.55],[.39,.58],[.38,.61],[.36,.63],[.34,.66],[.31,.67]],
+  [[.51,.50],[.54,.46],[.58,.40],[.62,.36],[.65,.31],[.68,.25],[.70,.20],[.72,.15]],
+  [[.50,.53],[.45,.54],[.42,.54],[.38,.52],[.34,.50],[.30,.48],[.26,.46],[.22,.44]],
+  [[.48,.50],[.50,.53],[.52,.55],[.54,.60],[.56,.63],[.58,.67],[.60,.70],[.62,.74]],
+  [[.52,.49],[.55,.45],[.59,.40],[.61,.35],[.64,.30],[.67,.25],[.69,.20],[.71,.15]],
+  [[.48,.51],[.45,.55],[.41,.59],[.38,.63],[.34,.66],[.30,.69],[.26,.72],[.22,.75]],
 ];
-function stack(index, progress, depth = 0) {
-  layer(index, zoom.checked ? 1 + 0.12 * (1 - progress) : 1);
+const beats = shrinkPaths[0].length;
+
+function stack(index, beat, depth = 0) {
+  layer(index, zoom.checked ? 1 + 0.12 * (1 - beat / beats) : 1);
   if (!index || depth === 3) return;
-  const [xDirection, yDirection] = corners[(index - 1) % corners.length];
-  const size = Math.pow(0.175, progress);
-  const travel = Math.min(0.32 * progress, (1 - size) / 2 - 0.025);
-  const wobble = 0.015 * Math.sin(progress * Math.PI * 4);
+  const path = shrinkPaths[(index - 1) % shrinkPaths.length];
+  const [x, y] = path[beat - 1];
+  const size = Math.pow(0.175, beat / beats);
   ctx.save();
-  ctx.translate(
-    w * (0.5 + xDirection * travel - size / 2),
-    h * (0.5 + yDirection * (travel + wobble) - size / 2),
-  );
+  ctx.translate(w * (x - size / 2), h * (y - size / 2));
   ctx.scale(size, size);
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
   ctx.clip();
-  stack(index - 1, 1, depth + 1);
+  stack(index - 1, beats, depth + 1);
   ctx.restore();
 }
 
 function drawStack(i, p) {
-  const tick = Math.min(Number(step.value), Number(speed.value) / 8);
-  const remaining = (1 - p) * Number(speed.value);
-  if (i === photos.length - 1 || remaining > 8 * tick) {
-    stack(i, 1);
-    return;
-  }
-  const phase = Math.min(8, Math.max(1, 9 - Math.ceil(remaining / tick)));
-  stack(i + 1, phase / 8);
+  // Reserve a full-size beat before revealing the next background.
+  const duration = Number(speed.value);
+  const tick = Math.min(Number(step.value), duration / (beats + 1));
+  const remaining = (1 - p) * duration;
+  const beat = beats + 1 - Math.ceil(remaining / tick - 1e-9);
+  if (i === photos.length - 1 || beat < 1) stack(i, beats);
+  else stack(i + 1, Math.min(beat, beats));
 }
 function draw() {
   seek.value = t;

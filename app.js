@@ -1,0 +1,420 @@
+"use strict";
+const {
+  canvas,
+  files,
+  stage,
+  empty,
+  strip,
+  hint,
+  format,
+  quality,
+  fit,
+  effect,
+  seconds,
+  interval,
+  speed,
+  step,
+  stepLabel,
+  zoom,
+  a,
+  b,
+  sound,
+  music,
+  track,
+  song,
+  removeTrack,
+  help,
+  progress,
+  state,
+  detail,
+  download,
+  cancel,
+  play,
+  seek,
+  clock,
+  count,
+  duration,
+  resolution,
+  ratio,
+  message,
+  exportBtn,
+  settings,
+} = Object.fromEntries(
+  [...document.querySelectorAll("[id]")].map((el) => [el.id, el]),
+);
+const ctx = canvas.getContext("2d", { alpha: false }),
+  photos = [];
+let w,
+  h,
+  t = 0,
+  frame,
+  source,
+  context,
+  buffer,
+  recording,
+  dragged,
+  loading = false;
+const total = () => photos.length * speed.value;
+const stamp = (s) =>
+  [Math.floor(s / 60), Math.floor(s % 60)]
+    .map((n) => String(n).padStart(2, "0"))
+    .join(":");
+const nav = document.querySelectorAll("nav button");
+nav[0].onclick = () => window.scrollTo(0, 0);
+nav[1].onclick = sound.onclick = () => {
+  stop();
+  music.showModal();
+};
+nav[2].onclick = () => help.showModal();
+document
+  .querySelectorAll(".close")
+  .forEach((btn) => (btn.onclick = () => btn.closest("dialog").close()));
+document
+  .querySelectorAll(".add")
+  .forEach((btn) => (btn.onclick = () => files.click()));
+files.onchange = () => {
+  add([...files.files]);
+  files.value = "";
+};
+window.ondragover = (e) => e.preventDefault();
+window.ondrop = (e) => {
+  e.preventDefault();
+  if (e.dataTransfer.files.length && !document.querySelector("dialog[open]"))
+    add([...e.dataTransfer.files]);
+};
+async function add(list) {
+  if (loading) return;
+  stop();
+  loading = true;
+  update();
+  let failed = 0;
+  for (const file of list) {
+    message.textContent = "Reading " + file.name;
+    try {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      try {
+        img.src = url;
+        await img.decode();
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      const scale = Math.min(1, 2400 / Math.max(img.width, img.height));
+      const picture = document.createElement("canvas");
+      picture.width = Math.max(1, Math.round(img.width * scale));
+      picture.height = Math.max(1, Math.round(img.height * scale));
+      picture
+        .getContext("2d")
+        .drawImage(img, 0, 0, picture.width, picture.height);
+      const thumb = document.createElement("canvas");
+      thumb.width = 220;
+      thumb.height = Math.max(
+        1,
+        Math.min(440, (220 * picture.height) / picture.width),
+      );
+      thumb.getContext("2d").drawImage(picture, 0, 0, 220, thumb.height);
+      photos.push({
+        picture,
+        url: thumb.toDataURL("image/jpeg"),
+        name: file.name,
+      });
+    } catch {
+      failed++;
+    }
+  }
+  loading = false;
+  message.textContent = failed
+    ? failed + " files could not be read. Try JPEG or PNG."
+    : "";
+  timeline();
+}
+function move(i, j) {
+  stop();
+  const [item] = photos.splice(i, 1);
+  if (j !== null) photos.splice(j, 0, item);
+  t = (j ?? 0) * speed.value;
+  timeline();
+}
+function timeline() {
+  strip.replaceChildren();
+  photos.forEach(({ url, name }, i) => {
+    const box = document.createElement("div"),
+      img = new Image();
+    img.src = url;
+    img.alt = name;
+    img.title = name;
+    img.ondragstart = (e) => {
+      dragged = i;
+      e.dataTransfer.setData("text/plain", String(i));
+    };
+    img.ondragend = () => (dragged = null);
+    box.ondrop = (e) => {
+      if (dragged != null) {
+        e.preventDefault();
+        move(dragged, i);
+        dragged = null;
+      }
+    };
+    img.onclick = () => {
+      stop();
+      t = i * speed.value;
+      draw();
+    };
+    box.append(img, document.createElement("br"));
+    for (const [text, label, j] of [
+      ["←", "Move earlier", i - 1],
+      ["→", "Move later", i + 1],
+      ["×", "Remove", null],
+    ]) {
+      const btn = document.createElement("button");
+      btn.textContent = text;
+      btn.ariaLabel = label + " " + name;
+      btn.disabled = j < 0 || j >= photos.length;
+      btn.onclick = () => move(i, j);
+      box.append(btn);
+    }
+    strip.append(box);
+  });
+  hint.textContent = photos.length
+    ? "Drag to reorder or select a photo to preview."
+    : "Try 10–15 photos for a short recap.";
+  update();
+}
+function update() {
+  const [x, y] = format.value.split(":").map(Number),
+    unit = quality.value / Math.min(x, y);
+  w = canvas.width = x * unit;
+  h = canvas.height = y * unit;
+  ratio.textContent = format.value;
+  resolution.textContent = w + " × " + h;
+  count.textContent = photos.length;
+  const tenths = Math.round(total() * 10);
+  duration.textContent =
+    stamp(tenths / 10) + (tenths % 10 ? "." + (tenths % 10) : "");
+  seconds.value = speed.value;
+  interval.value = step.value;
+  stepLabel.hidden = effect.selectedIndex !== 0;
+  seek.max = total() || 1;
+  t = Math.min(t, total());
+  play.disabled =
+    seek.disabled =
+    exportBtn.disabled =
+      loading || !photos.length;
+  empty.hidden = !!photos.length;
+  canvas.hidden = !empty.hidden;
+  draw();
+}
+settings.oninput = () => {
+  stop();
+  update();
+};
+function layer(i, scale = 1, offset = 0, opacity = 1) {
+  const img = photos[i].picture;
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.translate(w * (0.5 + offset), h / 2);
+  ctx.scale(scale, scale);
+  ctx.beginPath();
+  ctx.rect(-w / 2, -h / 2, w, h);
+  ctx.clip();
+  function paint(s) {
+    let x = img.width * s,
+      y = img.height * s;
+    ctx.drawImage(img, -x / 2, -y / 2, x, y);
+  }
+  const cover = Math.max(w / img.width, h / img.height);
+  if (fit.selectedIndex) {
+    ctx.filter = "blur(25px) brightness(65%)";
+    paint(cover * 1.2);
+    ctx.filter = "none";
+    paint(Math.min(w / img.width, h / img.height));
+  } else paint(cover);
+  ctx.restore();
+}
+function draw() {
+  seek.value = t;
+  clock.textContent = stamp(t) + " / " + stamp(total());
+  if (!photos.length) return;
+  const pos = Math.min(photos.length - 0.000001, t / speed.value),
+    i = Math.floor(pos),
+    p = pos - i;
+  const z = zoom.checked ? 1 + p * 0.12 : 1;
+  const f = Math.max(
+    0,
+    1 - ((1 - p) * speed.value) / Math.min(0.55, speed.value * 0.5),
+  );
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, w, h);
+  if (!f || i === photos.length - 1 || effect.selectedIndex === 4) layer(i, z);
+  else
+    switch (effect.selectedIndex) {
+      case 0: {
+        layer(i + 1);
+        let n = Math.max(
+          1,
+          Math.min(5, Math.floor((speed.value * 0.5) / step.value)),
+        );
+        let remaining = Math.ceil(((1 - p) * speed.value) / step.value);
+        layer(i, z * Math.min(1, remaining / (n + 1)));
+        break;
+      }
+      case 1:
+        layer(i, z);
+        layer(i + 1, 1, 0, f);
+        break;
+      case 2:
+        layer(i, z, -f);
+        layer(i + 1, 1, 1 - f);
+        break;
+      case 3:
+        layer(i, z + f * 0.45);
+        layer(i + 1, 1.3 - 0.3 * f, 0, f);
+        break;
+    }
+  ctx.save();
+  ctx.font = "600 " + w * 0.037 + "px system-ui";
+  ctx.fillStyle = "white";
+  ctx.shadowColor = "black";
+  ctx.shadowBlur = 10;
+  ctx.fillText(a.value, w * 0.045, h * 0.92, w * 0.43);
+  ctx.textAlign = "right";
+  ctx.fillText(b.value, w * 0.955, h * 0.92, w * 0.43);
+  ctx.restore();
+}
+seek.oninput = () => {
+  stop();
+  t = +seek.value;
+  draw();
+};
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = null;
+  source?.stop();
+  source = null;
+  play.textContent = "▶";
+  play.ariaLabel = "Play preview";
+}
+track.onchange = async () => {
+  const file = track.files[0];
+  if (!file) return;
+  try {
+    context ??= new AudioContext();
+    await context.resume();
+    buffer = await context.decodeAudioData(await file.arrayBuffer());
+    song.textContent = file.name;
+    sound.textContent = "♫　Change music";
+  } catch {
+    song.textContent = "Could not read this audio. Try MP3.";
+    buffer = null;
+    sound.textContent = "♫　Add music";
+  }
+};
+removeTrack.onclick = () => {
+  buffer = null;
+  track.value = "";
+  song.textContent = "";
+  sound.textContent = "♫　Add music";
+};
+function run(exporting = false) {
+  if (t >= total() || exporting) t = 0;
+  draw();
+  let destination;
+  if (buffer) {
+    context.resume();
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    destination = exporting
+      ? context.createMediaStreamDestination()
+      : context.destination;
+    source.connect(destination);
+  }
+  if (exporting) {
+    const stream = canvas.captureStream(30);
+    if (destination) stream.addTrack(destination.stream.getAudioTracks()[0]);
+    const mimeType = [
+      "video/mp4;codecs=avc1.42E028" + (buffer ? ",mp4a.40.2" : ""),
+      "video/mp4",
+      "video/webm",
+    ].find((type) => MediaRecorder.isTypeSupported(type));
+    const rec = new MediaRecorder(stream, {
+      mimeType,
+      videoBitsPerSecond: 9000000,
+    });
+    const chunks = [];
+    rec.ondataavailable = (e) => {
+      if (e.data.size) chunks.push(e.data);
+    };
+    rec.onerror = () => abort("Encoding failed. Try 720p.");
+    rec.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      if (recording !== rec) return;
+      recording = null;
+      if (!chunks.length)
+        return abort("No video recorded. Try another browser.");
+      const blob = new Blob(chunks, { type: rec.mimeType });
+      const ext = rec.mimeType.includes("mp4") ? "mp4" : "webm";
+      download.href = URL.createObjectURL(blob);
+      download.download = "2026-rewind." + ext;
+      download.hidden = false;
+      state.textContent = "Your rewind is ready";
+      detail.textContent =
+        ext.toUpperCase() + " · " + (blob.size / 1e6).toFixed(1) + " MB";
+      cancel.textContent = "Close";
+    };
+    recording = rec;
+    rec.start();
+  }
+  source?.start(0, t % buffer.duration);
+  play.textContent = "Ⅱ";
+  play.ariaLabel = "Pause preview";
+  const start = performance.now() - t * 1000;
+  function tick() {
+    t = Math.min(total(), (performance.now() - start) / 1000);
+    draw();
+    if (exporting)
+      detail.textContent =
+        Math.floor((t / total()) * 100) + "% · Keep this tab visible.";
+    if (t < total()) frame = requestAnimationFrame(tick);
+    else {
+      stop();
+      if (exporting) recording.stop();
+    }
+  }
+  tick();
+}
+function abort(reason) {
+  stop();
+  const rec = recording;
+  recording = null;
+  if (rec?.state === "recording") rec.stop();
+  state.textContent = "Export stopped";
+  detail.textContent = reason;
+  cancel.textContent = "Close";
+}
+play.onclick = () => (frame ? stop() : run());
+exportBtn.onclick = () => {
+  stop();
+  progress.showModal();
+  state.textContent = "Creating video";
+  cancel.textContent = "Cancel";
+  download.hidden = true;
+  try {
+    run(true);
+  } catch {
+    abort("Recording unavailable. Try a current Chrome or Safari browser.");
+  }
+};
+cancel.onclick = () => progress.close();
+progress.onclose = () => {
+  if (recording) abort("Cancelled");
+  if (download.href) URL.revokeObjectURL(download.href);
+  download.removeAttribute("href");
+};
+document.onvisibilitychange = () => {
+  if (document.hidden) {
+    if (recording) abort("Keep this tab visible and try again.");
+    else stop();
+  }
+};
+update();

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://my2026inpictures.github.io/sitemap.xml

@@ -60,7 +60,7 @@
       name="twitter:image"
       content="https://my2026inpictures.github.io/og-image.jpg"
     />
-    <link rel="stylesheet" href="style.css?v=13" />
+    <link rel="stylesheet" href="style.css?v=16" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -142,7 +142,7 @@
   <body>
     <a class="skip" href="#main">Skip to the editor</a>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="my2026inpictures home">
+      <a class="brand" href="#editor" aria-label="my2026inpictures home">
         <svg viewBox="0 0 32 32" width="32" aria-hidden="true">
           <rect width="32" height="32" rx="8" fill="#ed3b94" />
           <path fill="white" d="M5 16 16 8v16zm11 0L27 8v16z" /></svg
@@ -204,12 +204,19 @@
                 My <span class="accent-year">2026</span> in pictures
               </h1>
               <p class="lede">
-                Add this year's photos, pick a format, then export a video.
+                Pick your favorite moments. Add a soundtrack and make your year in pictures.
               </p>
             </div>
-            <button id="exportBtn" class="blue" disabled>
-              <span aria-hidden="true">↑　</span>Export video
-            </button>
+            <div class="editor-actions">
+              <button id="choosePhotos" class="add blue" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Add photos
+              </button>
+              <button id="exportBtn" class="blue" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+                Export video
+              </button>
+            </div>
           </header>
           <p id="message" role="status" aria-live="polite"></p>
           <div class="metrics">
@@ -282,8 +289,8 @@
                   </span>
                 </h2>
                 <button id="dropBar" class="drop-bar add" type="button" hidden>
-                  <span>Drop or choose your 2026 photos</span>
-                  <span class="drop-pill">＋ Upload photos</span>
+                  <span>Drop photos here to replace the sample</span>
+                  <span class="drop-pill">Choose photos</span>
                 </button>
                 <div id="strip"></div>
                 <small id="hint">Try 10–15 photos for a short recap.</small>
@@ -413,7 +420,7 @@
             </li>
             <li>
               <h3>Export</h3>
-              <p>Keep the tab open while it records, then download.</p>
+              <p>Download your video or go back to the editor to make changes.</p>
             </li>
           </ol>
         </div>
@@ -487,18 +494,18 @@
         video.
       </p>
       <p>
-        Keep this tab visible during export. Download your video before leaving.
+        You can switch tabs. Return here to finish exporting or edit your photos.
         Reloading clears the project.
       </p>
       <button class="close">Close</button>
     </dialog>
-    <dialog id="progress">
-      <h2 id="state"></h2>
+    <dialog id="progress" aria-labelledby="state">
+      <h2 id="state" aria-live="polite"></h2>
       <p id="detail"></p>
       <a hidden id="download">Download video</a>
       <button id="cancel">Cancel</button>
     </dialog>
     <script src="mp4-muxer.js"></script>
-    <script src="app.js?v=15"></script>
+    <script src="app.js?v=16"></script>
   </body>
 </html>

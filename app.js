@@ -38,6 +38,7 @@ const {
   ratio,
   message,
   exportBtn,
+  choosePhotos,
   settings,
   sampleBadge,
   dropBar,
@@ -154,13 +155,13 @@ function makeSamplePhoto(hex, index) {
 }
 function loadSample() {
   stop();
-  photos.length = 0;
+  releasePhotos();
   photos.push(...SAMPLE_COLORS.map(makeSamplePhoto));
   t = Math.min(total(), 0.58);
   timeline();
 }
 async function add(list) {
-  if (loading) return;
+  if (loading || recording || progress.open || !list.length) return;
   stop();
   loading = true;
   update();
@@ -168,17 +169,14 @@ async function add(list) {
   const added = [];
   for (const file of list) {
     message.textContent = "Reading " + file.name;
+    const src = URL.createObjectURL(file);
     try {
-      const img = new Image();
-      const url = URL.createObjectURL(file);
-      try {
-        img.src = url;
-        await img.decode();
-        added.push({ ...fromImage(img), name: file.name });
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      const picture = new Image();
+      picture.src = src;
+      await picture.decode();
+      added.push({ picture, src, name: file.name, url: thumbnail(picture) });
     } catch {
+      URL.revokeObjectURL(src);
       failed++;
     }
   }
@@ -196,34 +194,27 @@ async function add(list) {
   if (photos.length) stage.classList.remove("demo");
   timeline();
 }
-// Downscale any drawable image (a photo) to a
-// working canvas plus a small timeline thumbnail.
-function makePhoto(source) {
-  const sw = source.naturalWidth || source.width,
-    sh = source.naturalHeight || source.height;
-  const scale = Math.min(1, 2400 / Math.max(sw, sh));
-  const picture = document.createElement("canvas");
-  picture.width = Math.max(1, Math.round(sw * scale));
-  picture.height = Math.max(1, Math.round(sh * scale));
-  picture
-    .getContext("2d")
-    .drawImage(source, 0, 0, picture.width, picture.height);
+// Retain the file URL for the lifetime of the photo. Browsers can
+// reclaim decoded pixels in a background tab and decode them again.
+function thumbnail(picture) {
   const thumb = document.createElement("canvas");
   thumb.width = 220;
-  thumb.height = Math.max(
-    1,
-    Math.min(440, (220 * picture.height) / picture.width),
-  );
-  thumb.getContext("2d").drawImage(picture, 0, 0, 220, thumb.height);
-  return { picture, thumb, url: thumb.toDataURL("image/jpeg") };
+  thumb.height = Math.max(1, Math.min(440, Math.round(220 * picture.height / picture.width)));
+  const context = thumb.getContext("2d");
+  context.drawImage(picture, 0, 0, thumb.width, thumb.height);
+  const url = thumb.toDataURL("image/jpeg");
+  thumb.width = thumb.height = 0;
+  return url;
 }
-function fromImage(img) {
-  return makePhoto(img);
+function releasePhotos() {
+  for (const photo of photos) if (photo.src) URL.revokeObjectURL(photo.src);
+  photos.length = 0;
 }
 function move(i, j) {
   stop();
   const [item] = photos.splice(i, 1);
   if (j !== null) photos.splice(j, 0, item);
+  else if (item.src) URL.revokeObjectURL(item.src);
   t = (j ?? 0) * speed.value;
   timeline();
 }
@@ -248,6 +239,15 @@ function timeline() {
         e.preventDefault();
         move(dragged, i);
         dragged = null;
+      }
+    };
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", "Preview " + name);
+    img.onkeydown = (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        img.click();
       }
     };
     img.onclick = () => {
@@ -288,8 +288,10 @@ function update() {
   const sampleMode = isSample();
   const [x, y] = format.value.split(":").map(Number),
     unit = quality.value / Math.min(x, y);
-  w = canvas.width = x * unit;
-  h = canvas.height = y * unit;
+  w = x * unit;
+  h = y * unit;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
   ratio.textContent = format.value;
   resolution.textContent = w + " × " + h;
   count.textContent = photos.length;
@@ -307,6 +309,9 @@ function update() {
     exportBtn.disabled =
       loading || !photos.length;
   empty.hidden = !!photos.length;
+  choosePhotos.hidden = photos.length > 0 && !sampleMode;
+  choosePhotos.disabled = loading;
+  exportBtn.classList.toggle("secondary", sampleMode);
   sampleBadge.hidden = !sampleMode;
   dropBar.hidden = !sampleMode;
   clearPhotos.hidden = !photos.length;
@@ -598,7 +603,8 @@ function showDownload(blob) {
   state.textContent = "Your video is ready";
   detail.textContent =
     ext.toUpperCase() + " · " + (blob.size / 1e6).toFixed(1) + " MB";
-  cancel.textContent = "Close";
+  cancel.textContent = "Back to editor";
+  download.focus();
 }
 // Encode the silent rewind on a fixed clock. MediaRecorder remains the
 // fallback for music, unsupported encoders and other transitions.
@@ -629,6 +635,8 @@ async function exportRewind() {
     const count = Math.round(total() * fps);
     const stampUs = (n) => Math.round(n * 1e6 / fps);
     for (let n = 0; n < count; n++) {
+      if (document.hidden) await new Promise((resolve) =>
+        document.addEventListener("visibilitychange", resolve, { once: true }));
       if (recording !== job) return;
       if (failure) throw failure;
       t = n / fps;
@@ -642,7 +650,7 @@ async function exportRewind() {
         image.close();
       }
       if (n % 8 === 0 || encoder.encodeQueueSize > 12) {
-        detail.textContent = Math.floor(n * 100 / count) + "% · Keep this tab visible.";
+        detail.textContent = Math.floor(n * 100 / count) + "% complete";
         do {
           await new Promise((resolve) => setTimeout(resolve, 5));
         } while (recording === job && encoder.encodeQueueSize > 12);
@@ -710,13 +718,31 @@ function run(exporting = false) {
   source?.start(0, t % buffer.duration);
   play.textContent = "Ⅱ";
   play.ariaLabel = "Pause preview";
-  const start = performance.now() - t * 1000;
+  let start = performance.now() - t * 1000;
+  if (exporting) {
+    const recorder = recording;
+    let pausedAt;
+    recorder.onVisibility = () => {
+      if (document.hidden && recorder.state === "recording") {
+        pausedAt = performance.now();
+        cancelAnimationFrame(frame);
+        recorder.pause();
+        if (source) context.suspend();
+        detail.textContent = "Export paused";
+      } else if (!document.hidden && recorder.state === "paused") {
+        start += performance.now() - pausedAt;
+        if (source) context.resume();
+        recorder.resume();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+  }
   function tick() {
     t = Math.min(total(), (performance.now() - start) / 1000);
     draw();
     if (exporting)
       detail.textContent =
-        Math.floor((t / total()) * 100) + "% · Keep this tab visible.";
+        Math.floor((t / total()) * 100) + "% complete";
     if (t < total()) frame = requestAnimationFrame(tick);
     else {
       stop();
@@ -729,14 +755,17 @@ function abort(reason) {
   stop();
   const rec = recording;
   recording = null;
-  if (rec?.state === "recording") rec.stop();
+  if (rec?.state === "recording" || rec?.state === "paused") rec.stop();
   state.textContent = "Export stopped";
   detail.textContent = reason;
   cancel.textContent = "Close";
 }
 play.onclick = () => (frame ? stop() : run());
+let editTime = 0;
 exportBtn.onclick = () => {
   stop();
+  editTime = t;
+  detail.textContent = "Preparing your video…";
   progress.showModal();
   state.textContent = "Creating video";
   cancel.textContent = "Cancel";
@@ -754,16 +783,28 @@ progress.onclose = () => {
   if (recording) abort("Cancelled");
   if (download.href) URL.revokeObjectURL(download.href);
   download.removeAttribute("href");
+  t = Math.min(editTime, total());
+  draw();
 };
-document.onvisibilitychange = () => {
-  if (document.hidden) {
-    if (recording) abort("Keep this tab visible and try again.");
-    else stop();
+function refreshPreview() {
+  if (!document.hidden && !recording && !frame) draw();
+}
+canvas.addEventListener("contextrestored", refreshPreview);
+window.addEventListener("pageshow", refreshPreview);
+document.addEventListener("visibilitychange", () => {
+  if (recording) {
+    recording.onVisibility?.();
+  } else if (document.hidden) {
+    stop();
+  } else {
+    refreshPreview();
+    requestAnimationFrame(refreshPreview);
   }
-};
+});
 clearPhotos.onclick = () => {
   stop();
-  photos.length = 0;
+  releasePhotos();
+  files.value = "";
   t = 0;
   timeline();
 };

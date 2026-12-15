@@ -481,9 +481,9 @@ function run(exporting = false) {
       const blob = new Blob(chunks, { type: rec.mimeType });
       const ext = rec.mimeType.includes("mp4") ? "mp4" : "webm";
       download.href = URL.createObjectURL(blob);
-      download.download = "2026-rewind." + ext;
+      download.download = "my-2026-in-pictures." + ext;
       download.hidden = false;
-      state.textContent = "Your rewind is ready";
+      state.textContent = "Your video is ready";
       detail.textContent =
         ext.toUpperCase() + " · " + (blob.size / 1e6).toFixed(1) + " MB";
       cancel.textContent = "Close";

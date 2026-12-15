@@ -346,3 +346,11 @@ dialog::backdrop {
   font-size: 12px;
   padding: 6px 9px;
 }
+@media (min-width: 1051px) {
+  aside strong {
+    font-size: 16px;
+    gap: 8px;
+    margin-inline: 0;
+    white-space: nowrap;
+  }
+}

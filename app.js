@@ -117,18 +117,18 @@ if (themeToggle) {
   systemDark?.addEventListener("change", syncThemeButton);
 }
 const SAMPLE_COLORS = [
-  "#7d415b",
-  "#943062",
-  "#286662",
-  "#1e459e",
-  "#4e7331",
-  "#4c3599",
-  "#2b6d99",
-  "#914d6a",
-  "#8a3460",
-  "#2b6964",
-  "#9e4d34",
-  "#997d2c",
+  "#5269c9",
+  "#d47860",
+  "#349e9b",
+  "#9265bc",
+  "#d49b42",
+  "#4387b9",
+  "#c35680",
+  "#5e986f",
+  "#ce6749",
+  "#6960b1",
+  "#3393a9",
+  "#b86b9d",
 ];
 const isSample = () => photos.length > 0 && photos.every((p) => p.sample);
 function makeSamplePhoto(hex, index) {

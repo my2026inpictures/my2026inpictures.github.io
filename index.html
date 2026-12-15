@@ -314,7 +314,7 @@
               <hr />
               <label
                 >Transition<select id="effect">
-                  <option>Stop-motion shrink · Rewind</option>
+                  <option>Continuous shrink · Rewind</option>
                   <option>Crossfade</option>
                   <option>Slide</option>
                   <option>Zoom</option>
@@ -331,15 +331,15 @@
                   step=".1"
                   value="1.4"
               /></label>
-              <label id="stepLabel"
-                >Seconds per step <output id="interval"></output
+              <label id="sizeLabel"
+                >End size <output id="sizeOutput"></output
                 ><input
                   type="range"
-                  id="step"
-                  min=".1"
-                  max="2"
-                  step=".05"
-                  value=".15"
+                  id="endSize"
+                  min="5"
+                  max="35"
+                  step=".5"
+                  value="17.5"
               /></label>
               <label><input type="checkbox" id="zoom" /> Slow zoom</label>
               <hr />
@@ -498,6 +498,6 @@
       <a hidden id="download">Download video</a>
       <button id="cancel">Cancel</button>
     </dialog>
-    <script src="app.js?v=11"></script>
+    <script src="app.js?v=12"></script>
   </body>
 </html>

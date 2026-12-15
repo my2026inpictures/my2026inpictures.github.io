@@ -11,10 +11,10 @@ const {
   fit,
   effect,
   seconds,
-  interval,
+  sizeOutput,
   speed,
-  step,
-  stepLabel,
+  endSize,
+  sizeLabel,
   zoom,
   a,
   b,
@@ -292,8 +292,8 @@ function update() {
   duration.textContent =
     stamp(tenths / 10) + (tenths % 10 ? "." + (tenths % 10) : "");
   seconds.value = speed.value;
-  interval.value = step.value;
-  stepLabel.hidden = effect.selectedIndex !== 0;
+  sizeOutput.value = endSize.value + "%";
+  sizeLabel.hidden = effect.selectedIndex !== 0;
   seek.max = total() || 1;
   t = Math.min(t, total());
   play.disabled =
@@ -334,44 +334,42 @@ function layer(i, scale = 1, offset = 0, opacity = 1) {
   } else paint(cover);
   ctx.restore();
 }
-// Shrink the entire previous composition, including its inset photos.
-// Normalized frame centers sampled from the rewind clip. Each beat
-// keeps about 80% of the previous width, ending at 17.5%.
+// Each path bends toward a different point in the available space.
+// Coordinates are fractions of the space left around the shrinking image.
 const shrinkPaths = [
-  [[.50,.53],[.55,.47],[.57,.42],[.63,.38],[.66,.32],[.72,.28],[.75,.22],[.80,.18]],
-  [[.48,.50],[.43,.51],[.41,.55],[.39,.58],[.38,.61],[.36,.63],[.34,.66],[.31,.67]],
-  [[.51,.50],[.54,.46],[.58,.40],[.62,.36],[.65,.31],[.68,.25],[.70,.20],[.72,.15]],
-  [[.50,.53],[.45,.54],[.42,.54],[.38,.52],[.34,.50],[.30,.48],[.26,.46],[.22,.44]],
-  [[.48,.50],[.50,.53],[.52,.55],[.54,.60],[.56,.63],[.58,.67],[.60,.70],[.62,.74]],
-  [[.52,.49],[.55,.45],[.59,.40],[.61,.35],[.64,.30],[.67,.25],[.69,.20],[.71,.15]],
-  [[.48,.51],[.45,.55],[.41,.59],[.38,.63],[.34,.66],[.30,.69],[.26,.72],[.22,.75]],
+  [.50, .66, .86, .11],
+  [.40, .50, .27, .71],
+  [.55, .50, .77, .08],
+  [.50, .66, .16, .43],
+  [.43, .50, .65, .79],
+  [.60, .45, .75, .08],
+  [.40, .55, .16, .80],
 ];
-const beats = shrinkPaths[0].length;
 
-function stack(index, beat, depth = 0) {
-  layer(index, zoom.checked ? 1 + 0.12 * (1 - beat / beats) : 1);
-  if (!index || depth === 3) return;
-  const path = shrinkPaths[(index - 1) % shrinkPaths.length];
-  const [x, y] = path[beat - 1];
-  const size = Math.pow(0.175, beat / beats);
+function stack(index, progress, end, depth = 0) {
+  const [fromX, fromY, toX, toY] = shrinkPaths[index % shrinkPaths.length];
+  const size = Math.pow(end, progress);
+  const gap = 1 - size;
   ctx.save();
-  ctx.translate(w * (x - size / 2), h * (y - size / 2));
+  ctx.translate(
+    w * gap * (fromX + (toX - fromX) * progress),
+    h * gap * (fromY + (toY - fromY) * progress),
+  );
   ctx.scale(size, size);
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
   ctx.clip();
-  stack(index - 1, beats, depth + 1);
+  layer(index);
+  // Carry the previous composition along so its insets keep moving too.
+  if (index && depth < 4) stack(index - 1, 1, end, depth + 1);
   ctx.restore();
 }
 
 function drawStack(i, p) {
-  // Reserve a full-size beat before revealing the next background.
-  const duration = Number(speed.value);
-  const tick = Math.min(Number(step.value), duration / (beats + 1));
-  const remaining = (1 - p) * duration;
-  const beat = beats + 1 - Math.ceil(remaining / tick - 1e-9);
-  if (i === photos.length - 1 || beat < 1) stack(i, beats);
-  else stack(i + 1, Math.min(beat, beats));
+  // Reveal the opening photo on the final pass to keep the last shot moving.
+  const next = (i + 1) % photos.length;
+  layer(next, zoom.checked ? 1 + 0.12 * (1 - p) : 1);
+  stack(i, p, Number(endSize.value) / 100);
 }
 function draw() {
   seek.value = t;

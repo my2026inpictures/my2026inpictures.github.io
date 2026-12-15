@@ -366,10 +366,18 @@ function stack(index, progress, end, depth = 0) {
 }
 
 function drawStack(i, p) {
-  // Reveal the opening photo on the final pass to keep the last shot moving.
+  // The reference holds each pose for four frames at 24 fps. Keep
+  // the eight poses in sync with the photo duration when speed changes.
+  const posesPerPhoto = 1.4 * 24 / 4;
+  const pose = Math.min(8, Math.floor(p * posesPerPhoto + 1e-8));
+  const progress = pose / 8;
   const next = (i + 1) % photos.length;
-  layer(next, zoom.checked ? 1 + 0.12 * (1 - p) : 1);
-  stack(i, p, Number(endSize.value) / 100);
+  const [,, targetX] = shrinkPaths[i % shrinkPaths.length];
+  const extra = (zoom.checked ? 0.36 : 0.24) * (1 - progress);
+  // Pan the incoming background in the same discrete beats. At the
+  // handoff its crop is identical to the new foreground's starting crop.
+  layer(next, 1 + extra, (0.5 - targetX) * extra);
+  stack(i, progress, Number(endSize.value) / 100);
 }
 function draw() {
   seek.value = t;

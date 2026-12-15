@@ -354,6 +354,13 @@ dialog {
   padding: 20px;
   min-width: 0;
 }
+.metrics article,
+.layout section {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding-inline: 0;
+}
 .editor {
   background: none;
   border: none;
@@ -381,7 +388,6 @@ b {
   position: relative;
   overflow: hidden;
   background: var(--stage-bg);
-  border: 1px dashed var(--stage-border);
   border-radius: 8px;
   height: clamp(350px, 45vh, 660px);
   display: grid;
@@ -863,7 +869,7 @@ dialog::backdrop {
 }
 /* Before any photo is added the entire preview opens the file picker */
 #stage.demo {
-  border-style: solid;
+  border: 1px dashed var(--stage-border);
 }
 #stage.demo #canvas {
   display: none;

@@ -13,6 +13,7 @@
   --blue-hover: #1d4ed8;
   accent-color: var(--blue);
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
 }
 body {
   margin: 0;
@@ -45,24 +46,38 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
   color: #fff;
   text-decoration: none;
   font-size: 17px;
+  font-weight: 600;
   letter-spacing: -0.5px;
   white-space: nowrap;
 }
 .brand:hover {
+  background: none;
   color: #fff;
+}
+.brand svg {
+  display: block;
+  flex: none;
 }
 .topbar nav {
   display: flex;
   gap: 4px;
 }
 .topbar nav a {
+  display: inline-flex;
+  align-items: center;
   background: none;
   border: none;
   color: #c5c5c5;
   text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.2;
   padding: 10px 12px;
   border-radius: 6px;
   white-space: nowrap;
@@ -89,16 +104,19 @@ body {
 .editor .inner {
   padding: 28px 32px;
 }
-strong,
 .bar,
 .player,
 h2,
-.pair,
+.pair {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 button,
 input,
 select,
-a,
-summary {
+#download,
+.skip {
   background: var(--raised);
   border: var(--line);
   border-radius: 6px;
@@ -108,10 +126,10 @@ summary {
   min-width: 0;
 }
 button,
-a,
 select,
 input[type="range"],
-summary {
+summary,
+#download {
   cursor: pointer;
 }
 button:hover,
@@ -123,16 +141,21 @@ select:hover {
   outline-offset: 3px;
 }
 .blue,
-a {
+#download,
+.skip {
   background: var(--blue);
   border-color: transparent;
   color: #fff;
   text-decoration: none;
 }
 .blue:hover,
-a:hover {
+#download:hover {
   background: var(--blue-hover);
   color: #fff;
+}
+#download {
+  display: inline-block;
+  margin-right: 8px;
 }
 :disabled {
   opacity: 0.48;
@@ -233,6 +256,7 @@ b {
   border-radius: 8px;
   height: clamp(350px, 45vh, 660px);
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   text-align: center;
 }
@@ -247,6 +271,14 @@ b {
   margin-top: 16px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+#play,
+#clock {
+  flex: none;
+}
+#seek {
+  flex: 1;
+  min-width: 0;
 }
 input:not([type="checkbox"]),
 select,
@@ -404,6 +436,7 @@ dialog::backdrop {
   border: none;
   padding: 14px 0;
   font-size: 15px;
+  font-weight: 500;
   color: #fff;
 }
 .content details p {
@@ -439,6 +472,9 @@ dialog::backdrop {
 }
 
 @media (max-width: 1050px) {
+  :root {
+    scroll-padding-top: 0;
+  }
   .topbar {
     flex-wrap: wrap;
     gap: 10px 16px;
@@ -461,17 +497,21 @@ dialog::backdrop {
   .layout {
     grid-template-columns: 100%;
   }
+  .topbar {
+    padding: 12px 14px;
+  }
   .topbar nav {
     width: 100%;
     justify-content: space-between;
     overflow-x: auto;
   }
   .topbar nav a {
-    padding: 10px 6px;
+    padding: 10px;
     font-size: 13px;
   }
   .bar {
     flex-wrap: wrap;
+    gap: 14px;
   }
   .bar .blue {
     width: 100%;
@@ -538,6 +578,9 @@ dialog::backdrop {
 }
 #empty:hover {
   background: #171719;
+}
+#empty:hover .empty-action {
+  background: var(--blue-hover);
 }
 #empty:focus-visible {
   outline-offset: -4px;

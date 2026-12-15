@@ -94,10 +94,10 @@ async function add(list) {
       try {
         img.src = url;
         await img.decode();
+        photos.push({ ...fromImage(img), name: file.name });
       } finally {
         URL.revokeObjectURL(url);
       }
-      photos.push({ ...fromImage(img), name: file.name });
     } catch {
       failed++;
     }
@@ -112,10 +112,12 @@ async function add(list) {
 // Downscale any drawable image (a photo) to a
 // working canvas plus a small timeline thumbnail.
 function makePhoto(source) {
-  const scale = Math.min(1, 2400 / Math.max(source.width, source.height));
+  const sw = source.naturalWidth || source.width,
+    sh = source.naturalHeight || source.height;
+  const scale = Math.min(1, 2400 / Math.max(sw, sh));
   const picture = document.createElement("canvas");
-  picture.width = Math.max(1, Math.round(source.width * scale));
-  picture.height = Math.max(1, Math.round(source.height * scale));
+  picture.width = Math.max(1, Math.round(sw * scale));
+  picture.height = Math.max(1, Math.round(sh * scale));
   picture
     .getContext("2d")
     .drawImage(source, 0, 0, picture.width, picture.height);
@@ -276,6 +278,7 @@ function draw() {
     return;
   }
   stage.classList.remove("demo");
+  canvas.hidden = false;
   const pos = Math.min(photos.length - 0.000001, t / speed.value),
     i = Math.floor(pos),
     p = pos - i;

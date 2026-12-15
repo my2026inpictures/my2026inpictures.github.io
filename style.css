@@ -5,15 +5,31 @@
   display: none !important;
 }
 :root {
-  color-scheme: dark;
-  --line: 1px solid #29292c;
-  --raised: #171719;
-  --bg: #0b0b0d;
+  color-scheme: light dark;
+  --line: 1px solid #e2e2e8;
+  --raised: #ffffff;
+  --surface-subtle: #fafafc;
+  --stage-bg: #ebebf0;
+  --stage-border: #c7c7d1;
+  --hover: #ececf1;
+  --bg: #f5f5f7;
+  --text: #141418;
+  --text-strong: #09090b;
+  --text-muted: #4a4a52;
+  --text-label: #3f3f46;
+  --text-subtle: #6b6b76;
+  --link: #1d4ed8;
+  --link-hover: #1e40af;
+  --warn: #b45309;
+  --backdrop: rgba(15, 15, 20, 0.45);
+  --tile-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
+  --artwork-filter: brightness(0.58) contrast(1.1);
   --blue: #2563eb;
   --blue-hover: #1d4ed8;
   --pink: #ed3b94;
   --pink-hover: #d62d81;
-  --teal: #379a93;
+  --year-accent: #d62d81;
+  --teal: #2d847d;
   --coral: #ff6a3d;
   --gold: #f7c933;
   --sky: #3daefa;
@@ -22,10 +38,61 @@
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
 }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --line: 1px solid #29292c;
+  --raised: #171719;
+  --surface-subtle: #101012;
+  --stage-bg: #111114;
+  --stage-border: #39393e;
+  --hover: #252528;
+  --bg: #0b0b0d;
+  --text: #f5f5f5;
+  --text-strong: #ffffff;
+  --text-muted: #b6b6bb;
+  --text-label: #c5c5c5;
+  --text-subtle: #99999e;
+  --link: #8ab4ff;
+  --link-hover: #b3ccff;
+  --warn: #f5c786;
+  --backdrop: #000a;
+  --tile-shadow: 0 6px 16px #0008;
+  --artwork-filter: none;
+  --year-accent: #ed3b94;
+  --teal: #379a93;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --line: 1px solid #29292c;
+    --raised: #171719;
+    --surface-subtle: #101012;
+    --stage-bg: #111114;
+    --stage-border: #39393e;
+    --hover: #252528;
+    --bg: #0b0b0d;
+    --text: #f5f5f5;
+    --text-strong: #ffffff;
+    --text-muted: #b6b6bb;
+    --text-label: #c5c5c5;
+    --text-subtle: #99999e;
+    --link: #8ab4ff;
+    --link-hover: #b3ccff;
+    --warn: #f5c786;
+    --backdrop: #000a;
+    --tile-shadow: 0 6px 16px #0008;
+    --artwork-filter: none;
+    --year-accent: #ed3b94;
+    --teal: #379a93;
+  }
+}
 body {
   margin: 0;
   background: var(--bg);
-  color: #f5f5f5;
+  color: var(--text);
   font:
     14px/1.45 system-ui,
     -apple-system,
@@ -61,7 +128,7 @@ body {
   background: none;
   border: none;
   padding: 0;
-  color: #fff;
+  color: var(--text-strong);
   text-decoration: none;
   font-size: 17px;
   font-weight: 600;
@@ -70,7 +137,7 @@ body {
 }
 .brand:hover {
   background: none;
-  color: #fff;
+  color: var(--text-strong);
 }
 .brand svg {
   display: block;
@@ -85,7 +152,7 @@ body {
   align-items: center;
   background: none;
   border: none;
-  color: #c5c5c5;
+  color: var(--text-label);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -95,8 +162,8 @@ body {
   white-space: nowrap;
 }
 .topbar nav a:hover {
-  background: #252528;
-  color: #fff;
+  background: var(--hover);
+  color: var(--text-strong);
 }
 .topbar nav a[aria-current="page"] {
   background: var(--pink);
@@ -104,10 +171,21 @@ body {
 }
 .topbar small {
   margin-left: auto;
-  color: #99999e;
+  color: var(--text-subtle);
   font-size: 12px;
   line-height: 1.3;
   text-align: right;
+}
+.theme-toggle {
+  flex: none;
+  background: var(--bg);
+  color: var(--text-label);
+  font-size: 13px;
+  padding: 7px 11px;
+  white-space: nowrap;
+}
+.theme-toggle:hover {
+  color: var(--text-strong);
 }
 .inner {
   max-width: 1680px;
@@ -151,7 +229,7 @@ summary,
 }
 button:hover,
 select:hover {
-  background: #252528;
+  background: var(--hover);
 }
 :focus-visible {
   outline: 2px solid var(--blue);
@@ -171,7 +249,7 @@ select:hover {
   color: #fff;
 }
 .accent-year {
-  color: var(--pink);
+  color: var(--year-accent);
 }
 #download {
   display: inline-block;
@@ -202,7 +280,7 @@ h1 {
 .lede {
   margin: 8px 0 0;
   max-width: 62ch;
-  color: #b6b6bb;
+  color: var(--text-muted);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -224,7 +302,7 @@ h3 {
 }
 small,
 p {
-  color: #99999e;
+  color: var(--text-subtle);
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0;
@@ -246,6 +324,7 @@ p {
 article,
 section,
 dialog {
+  background: var(--raised);
   border: var(--line);
   border-radius: 12px;
   padding: 20px;
@@ -259,13 +338,13 @@ dialog {
 }
 article,
 label {
-  color: #c5c5c5;
+  color: var(--text-label);
   font-size: 13px;
 }
 b {
   display: block;
   font-size: 24px;
-  color: #fff;
+  color: var(--text-strong);
   letter-spacing: -0.04em;
   margin-top: 5px;
   font-weight: 600;
@@ -277,8 +356,8 @@ b {
 #stage {
   position: relative;
   overflow: hidden;
-  background: #111114;
-  border: 1px dashed #39393e;
+  background: var(--stage-bg);
+  border: 1px dashed var(--stage-border);
   border-radius: 8px;
   height: clamp(350px, 45vh, 660px);
   display: grid;
@@ -312,7 +391,7 @@ select,
   width: 100%;
   display: block;
   margin-top: 6px;
-  color: #fff;
+  color: var(--text-strong);
 }
 input[type="range"] {
   padding: 0;
@@ -326,7 +405,7 @@ label {
 }
 output {
   float: right;
-  color: #fff;
+  color: var(--text-strong);
 }
 hr {
   border: none;
@@ -363,12 +442,12 @@ hr {
   border-radius: 10px;
   border: 1px dashed var(--pink);
   background: var(--raised);
-  color: #fff;
+  color: var(--text-strong);
   text-align: left;
 }
 .drop-bar:hover {
-  background: #202024;
-  border-color: var(--gold);
+  background: var(--hover);
+  border-color: var(--pink-hover);
 }
 .drop-pill {
   flex: none;
@@ -406,7 +485,7 @@ hr {
 }
 #strip.sample-grid .sample-tile:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px #0008;
+  box-shadow: var(--tile-shadow);
 }
 #strip.sample-grid .sample-tile img {
   display: block;
@@ -451,10 +530,10 @@ dialog {
   overflow-wrap: anywhere;
 }
 dialog::backdrop {
-  background: #000a;
+  background: var(--backdrop);
 }
 #message {
-  color: #f5c786;
+  color: var(--warn);
   margin: 8px 0 0;
 }
 #message:empty {
@@ -504,7 +583,7 @@ dialog::backdrop {
   letter-spacing: -0.04em;
 }
 .content p {
-  color: #b6b6bb;
+  color: var(--text-muted);
   font-size: 15px;
   line-height: 1.6;
   max-width: 70ch;
@@ -524,7 +603,7 @@ dialog::backdrop {
   border-radius: 12px;
   padding: 18px 20px;
   counter-increment: step;
-  background: #101012;
+  background: var(--surface-subtle);
 }
 .steps li::before {
   content: counter(step);
@@ -556,7 +635,7 @@ dialog::backdrop {
   border-radius: 10px;
   padding: 4px 18px;
   margin: 12px 0;
-  background: #101012;
+  background: var(--surface-subtle);
   max-width: 860px;
 }
 .content summary {
@@ -565,7 +644,7 @@ dialog::backdrop {
   padding: 14px 0;
   font-size: 15px;
   font-weight: 500;
-  color: #fff;
+  color: var(--text-strong);
 }
 .content details p {
   margin: 0 0 14px;
@@ -573,7 +652,7 @@ dialog::backdrop {
 }
 .site {
   border-top: var(--line);
-  color: #99999e;
+  color: var(--text-subtle);
   font-size: 13px;
 }
 .site .inner {
@@ -589,14 +668,14 @@ dialog::backdrop {
 .site a {
   background: none;
   border: none;
-  color: #8ab4ff;
+  color: var(--link);
   padding: 0;
   text-decoration: underline;
   display: inline;
 }
 .site a:hover {
   background: none;
-  color: #b3ccff;
+  color: var(--link-hover);
 }
 
 @media (max-width: 1050px) {
@@ -611,6 +690,9 @@ dialog::backdrop {
   }
   .topbar small {
     display: none;
+  }
+  .theme-toggle {
+    margin-left: auto;
   }
   .editor .inner {
     padding: 20px;
@@ -629,6 +711,7 @@ dialog::backdrop {
     padding: 12px 14px;
   }
   .topbar nav {
+    order: 3;
     width: 100%;
     justify-content: space-between;
     overflow-x: auto;
@@ -711,7 +794,7 @@ dialog::backdrop {
   cursor: pointer;
 }
 #empty:hover {
-  background: #171719;
+  background: var(--hover);
 }
 #empty:hover .empty-action {
   background: var(--blue-hover);
@@ -728,9 +811,10 @@ dialog::backdrop {
   aspect-ratio: 1;
   object-fit: contain;
   pointer-events: none;
+  filter: var(--artwork-filter);
 }
 .empty-prompt {
-  color: #99999e;
+  color: var(--text-subtle);
   margin: 4px 0;
 }
 .empty-action {

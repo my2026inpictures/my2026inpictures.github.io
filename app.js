@@ -43,6 +43,7 @@ const {
   dropBar,
   clearPhotos,
   sampleBtn,
+  themeToggle,
 } = Object.fromEntries(
   [...document.querySelectorAll("[id]")].map((el) => [el.id, el]),
 );
@@ -84,19 +85,44 @@ window.ondrop = (e) => {
   if (e.dataTransfer.files.length && !document.querySelector("dialog[open]"))
     add([...e.dataTransfer.files]);
 };
+const systemDark = window.matchMedia?.("(prefers-color-scheme: dark)");
+const activeTheme = () =>
+  document.documentElement.dataset.theme ||
+  (systemDark?.matches ? "dark" : "light");
+function syncThemeButton() {
+  if (!themeToggle) return;
+  const dark = activeTheme() === "dark";
+  themeToggle.textContent = dark ? "☀ Light" : "☾ Dark";
+  themeToggle.setAttribute(
+    "aria-label",
+    dark ? "Switch to light mode" : "Switch to dark mode",
+  );
+}
+if (themeToggle) {
+  syncThemeButton();
+  themeToggle.onclick = () => {
+    const next = activeTheme() === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+    syncThemeButton();
+  };
+  systemDark?.addEventListener("change", syncThemeButton);
+}
 const SAMPLE_COLORS = [
-  "#c4638c",
-  "#ed3b94",
-  "#379a93",
-  "#094ef8",
-  "#82c545",
-  "#7244f7",
-  "#3daefa",
-  "#f178ab",
-  "#ed3b94",
-  "#379a93",
-  "#ff6a3d",
-  "#f7c933",
+  "#7d415b",
+  "#943062",
+  "#286662",
+  "#1e459e",
+  "#4e7331",
+  "#4c3599",
+  "#2b6d99",
+  "#914d6a",
+  "#8a3460",
+  "#2b6964",
+  "#9e4d34",
+  "#997d2c",
 ];
 const isSample = () => photos.length > 0 && photos.every((p) => p.sample);
 function makeSamplePhoto(hex, index) {

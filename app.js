@@ -282,7 +282,7 @@ function timeline() {
     strip.append(box);
   });
   hint.textContent = sampleMode
-    ? "Press play to try the sample."
+    ? "Select a tile to preview it."
     : photos.length
       ? "Drag to reorder or select a photo to preview."
       : "Try 10–15 photos for a short recap.";
@@ -313,7 +313,7 @@ function update() {
   empty.hidden = !!photos.length;
   choosePhotos.disabled = loading;
   sampleBadge.hidden = !sampleMode;
-  clearPhotos.hidden = sampleMode || !photos.length;
+  clearPhotos.hidden = !photos.length;
   sampleBtn.hidden = !!photos.length;
   draw();
 }
@@ -421,6 +421,16 @@ function draw() {
   const pos = Math.min(photos.length - 0.000001, time / speed.value),
     i = Math.floor(pos),
     p = pos - i;
+  const current = strip.children[Math.min(photos.length - 1, Math.floor(t / speed.value + 1e-8))]?.firstElementChild;
+  if (current && !current.hasAttribute("aria-current")) {
+    strip.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    current.setAttribute("aria-current", "true");
+    if (!recording && !strip.classList.contains("sample-grid")) {
+      const left = current.parentElement.offsetLeft;
+      if (left < strip.scrollLeft || left + current.width > strip.scrollLeft + strip.clientWidth)
+        strip.scrollLeft = left - (strip.clientWidth - current.width) / 2;
+    }
+  }
   renderFrame(i, p);
 }
 

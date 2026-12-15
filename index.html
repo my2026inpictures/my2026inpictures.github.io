@@ -60,7 +60,7 @@
       name="twitter:image"
       content="https://my2026inpictures.github.io/og-image.jpg"
     />
-    <link rel="stylesheet" href="style.css?v=18" />
+    <link rel="stylesheet" href="style.css?v=19" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -203,12 +203,13 @@
               Add photos
             </button>
             <p id="message" role="status"></p>
-            <div id="strip" class="sample-grid" aria-label="Photo order" role="group"></div>
-            <div class="library-note">
-              <small id="hint">Press play to try the sample.</small>
+            <div class="timeline-heading">
+              <h2 id="timeline-title">Timeline</h2>
               <button id="sampleBtn" hidden>Load sample</button>
-              <button id="clearPhotos" hidden>Clear</button>
+              <button id="clearPhotos">Clear</button>
             </div>
+            <div id="strip" class="sample-grid" aria-labelledby="timeline-title" role="group"></div>
+            <small id="hint">Select a tile to preview it.</small>
           </div>
           <div class="viewer">
             <div class="preview-label">
@@ -470,6 +471,6 @@
       <a hidden id="download">Download video</a>
       <button id="cancel">Cancel</button>
     </dialog>
-    <script src="app.js?v=17"></script>
+    <script src="app.js?v=19"></script>
   </body>
 </html>

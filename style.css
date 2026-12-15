@@ -956,3 +956,5 @@ dialog::backdrop {
   .topbar nav a { font-size: 11px; padding: 10px 0; }
   .topbar .theme-toggle { padding-inline: 4px; }
 }
+/* Reserve both rows before the sample thumbnails are created. */
+#strip.sample-grid:empty { padding-top: calc((100% - 30px) / 3 + 6px); }

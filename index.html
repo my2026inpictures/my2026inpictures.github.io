@@ -51,7 +51,7 @@
       name="twitter:image"
       content="https://my2026inpictures.github.io/og-image.jpg"
     />
-    <link rel="stylesheet" href="style.css?v=7" />
+    <link rel="stylesheet" href="style.css?v=8" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -65,7 +65,11 @@
             "operatingSystem": "Any (modern web browser)",
             "browserRequirements": "Requires JavaScript and MediaRecorder (Chrome, Edge, Firefox or Safari 16+)",
             "description": "Turn your 2026 photos into a slideshow video with music, captions and transitions. Everything is processed locally in the browser.",
-            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
             "featureList": [
               "Photo slideshow with music",
               "Draggable captions",
@@ -131,27 +135,26 @@
     <header class="topbar">
       <a class="brand" href="/" aria-label="my2026inpictures home">
         <svg viewBox="0 0 32 32" width="32" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#2563eb" />
+          <rect width="32" height="32" rx="8" fill="#ed3b94" />
           <path fill="white" d="M5 16 16 8v16zm11 0L27 8v16z" /></svg
         ><strong>my2026inpictures</strong></a
       >
       <nav aria-label="Main">
         <a href="#editor" aria-current="page"
           ><span aria-hidden="true">▧　</span>Editor</a
-        ><a href="#guide"
-          ><span aria-hidden="true">ⓘ　</span>How it works</a
+        ><a href="#guide"><span aria-hidden="true">ⓘ　</span>How it works</a
         ><a href="#faq"><span aria-hidden="true">?　</span>FAQ</a>
       </nav>
-      <small
-        >Local processing<br />Your files stay on this device.</small
-      >
+      <small>Local processing<br />Your files stay on this device.</small>
     </header>
     <main id="main">
       <section id="editor" class="editor" aria-labelledby="editor-title">
         <div class="inner">
           <header class="bar">
             <div>
-              <h1 id="editor-title">My 2026 in pictures</h1>
+              <h1 id="editor-title">
+                My <span class="accent-year">2026</span> in pictures
+              </h1>
               <p class="lede">
                 Add this year's photos, pick a format, then export a video.
               </p>
@@ -170,7 +173,13 @@
             <div class="left">
               <section aria-labelledby="preview-title">
                 <h2 id="preview-title">
-                  Preview <small id="ratio"></small>
+                  Preview
+                  <span class="preview-meta">
+                    <span id="sampleBadge" class="sample-badge" hidden
+                      >Sample</span
+                    >
+                    <small id="ratio"></small>
+                  </span>
                 </h2>
                 <div id="stage">
                   <button
@@ -186,10 +195,16 @@
                       height="612"
                       alt=""
                     />
-                    <span class="empty-prompt">Drop photos here to create your video.</span>
+                    <span class="empty-prompt"
+                      >Drop photos here to create your video.</span
+                    >
                     <span class="blue empty-action">＋　Add photos</span>
                   </button>
-                  <canvas id="canvas" hidden aria-label="Video preview"></canvas>
+                  <canvas
+                    id="canvas"
+                    hidden
+                    aria-label="Video preview"
+                  ></canvas>
                 </div>
                 <div class="player">
                   <button id="play" disabled aria-label="Play preview">▶</button
@@ -207,8 +222,21 @@
               </section>
               <section aria-labelledby="timeline-title">
                 <h2 id="timeline-title">
-                  Timeline <button class="add">＋ Add photos</button>
+                  Timeline
+                  <span class="timeline-actions">
+                    <button id="sampleBtn" type="button" hidden>
+                      Load sample
+                    </button>
+                    <button id="clearPhotos" type="button" hidden>Clear</button>
+                    <button class="add blue" type="button">
+                      ＋ Add photos
+                    </button>
+                  </span>
                 </h2>
+                <button id="dropBar" class="drop-bar add" type="button" hidden>
+                  <span>Drop or choose your 2026 photos</span>
+                  <span class="drop-pill">＋ Upload photos</span>
+                </button>
                 <div id="strip"></div>
                 <small id="hint">Try 10–15 photos for a short recap.</small>
               </section>
@@ -323,10 +351,22 @@
         <div class="inner">
           <h2 id="guide-title">How to make your 2026 in pictures video</h2>
           <ol class="steps">
-            <li><h3>Add 10 to 15 photos</h3><p>They stay on your device and never get uploaded.</p></li>
-            <li><h3>Pick a format</h3><p>4:3, 16:9, 9:16 for Reels or Stories, or 1:1.</p></li>
-            <li><h3>Add captions and music</h3><p>Type your words, drag them into place, add an MP3.</p></li>
-            <li><h3>Export</h3><p>Keep the tab open while it records, then download.</p></li>
+            <li>
+              <h3>Add 10 to 15 photos</h3>
+              <p>They stay on your device and never get uploaded.</p>
+            </li>
+            <li>
+              <h3>Pick a format</h3>
+              <p>4:3, 16:9, 9:16 for Reels or Stories, or 1:1.</p>
+            </li>
+            <li>
+              <h3>Add captions and music</h3>
+              <p>Type your words, drag them into place, add an MP3.</p>
+            </li>
+            <li>
+              <h3>Export</h3>
+              <p>Keep the tab open while it records, then download.</p>
+            </li>
           </ol>
         </div>
       </section>
@@ -343,8 +383,8 @@
           <details>
             <summary>Are my photos uploaded to a server?</summary>
             <p>
-              No. Everything runs inside your browser tab. There is no
-              account, upload or cloud storage.
+              No. Everything runs inside your browser tab. There is no account,
+              upload or cloud storage.
             </p>
           </details>
           <details>
@@ -356,15 +396,15 @@
           </details>
           <details>
             <summary>What kind of music can I add?</summary>
-            <p>
-              Any MP3, M4A or WAV from your device. Short tracks loop.
-            </p>
+            <p>Any MP3, M4A or WAV from your device. Short tracks loop.</p>
           </details>
           <details>
-            <summary>How many photos should a year-in-review video have?</summary>
+            <summary>
+              How many photos should a year-in-review video have?
+            </summary>
             <p>
-              About 10 to 15 photos, or roughly 15 to 21 seconds at 1.4
-              seconds per photo.
+              About 10 to 15 photos, or roughly 15 to 21 seconds at 1.4 seconds
+              per photo.
             </p>
           </details>
         </div>
@@ -373,7 +413,10 @@
     <footer class="site">
       <div class="inner">
         <p><strong>my2026inpictures</strong> © 2026</p>
-        <p><a href="#editor">Editor</a> · <a href="#guide">How it works</a> · <a href="#faq">FAQ</a></p>
+        <p>
+          <a href="#editor">Editor</a> · <a href="#guide">How it works</a> ·
+          <a href="#faq">FAQ</a>
+        </p>
       </div>
     </footer>
     <input hidden type="file" accept="image/*" multiple id="files" />
@@ -388,16 +431,16 @@
     <dialog id="help">
       <h2>How it works</h2>
       <p>
-        Add photos in order, then drag thumbnails or use the arrows to
-        rearrange them.
+        Add photos in order, then drag thumbnails or use the arrows to rearrange
+        them.
       </p>
       <p>
         Choose a format, edit captions and add music. Press play to review your
         video.
       </p>
       <p>
-        Keep this tab visible during export. Download your video before
-        leaving. Reloading clears the project.
+        Keep this tab visible during export. Download your video before leaving.
+        Reloading clears the project.
       </p>
       <button class="close">Close</button>
     </dialog>
@@ -407,6 +450,6 @@
       <a hidden id="download">Download video</a>
       <button id="cancel">Cancel</button>
     </dialog>
-    <script src="app.js?v=7"></script>
+    <script src="app.js?v=8"></script>
   </body>
 </html>

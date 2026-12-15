@@ -39,6 +39,10 @@ const {
   message,
   exportBtn,
   settings,
+  sampleBadge,
+  dropBar,
+  clearPhotos,
+  sampleBtn,
 } = Object.fromEntries(
   [...document.querySelectorAll("[id]")].map((el) => [el.id, el]),
 );
@@ -80,12 +84,56 @@ window.ondrop = (e) => {
   if (e.dataTransfer.files.length && !document.querySelector("dialog[open]"))
     add([...e.dataTransfer.files]);
 };
+const SAMPLE_COLORS = [
+  "#c4638c",
+  "#ed3b94",
+  "#379a93",
+  "#094ef8",
+  "#82c545",
+  "#7244f7",
+  "#3daefa",
+  "#f178ab",
+  "#ed3b94",
+  "#379a93",
+  "#ff6a3d",
+  "#f7c933",
+];
+const isSample = () => photos.length > 0 && photos.every((p) => p.sample);
+function makeSamplePhoto(hex, index) {
+  const picture = document.createElement("canvas");
+  picture.width = 480;
+  picture.height = 480;
+  const pctx = picture.getContext("2d");
+  pctx.fillStyle = hex;
+  pctx.fillRect(0, 0, 480, 480);
+  const thumb = document.createElement("canvas");
+  thumb.width = 64;
+  thumb.height = 64;
+  const tctx = thumb.getContext("2d");
+  tctx.fillStyle = hex;
+  tctx.fillRect(0, 0, 64, 64);
+  return {
+    picture,
+    thumb,
+    url: thumb.toDataURL("image/png"),
+    name: "Sample " + (index + 1),
+    sample: true,
+  };
+}
+function loadSample() {
+  stop();
+  photos.length = 0;
+  photos.push(...SAMPLE_COLORS.map(makeSamplePhoto));
+  t = Math.min(total(), 0.58);
+  timeline();
+}
 async function add(list) {
   if (loading) return;
   stop();
   loading = true;
   update();
   let failed = 0;
+  const added = [];
   for (const file of list) {
     message.textContent = "Reading " + file.name;
     try {
@@ -94,13 +142,20 @@ async function add(list) {
       try {
         img.src = url;
         await img.decode();
-        photos.push({ ...fromImage(img), name: file.name });
+        added.push({ ...fromImage(img), name: file.name });
       } finally {
         URL.revokeObjectURL(url);
       }
     } catch {
       failed++;
     }
+  }
+  if (added.length) {
+    if (isSample()) {
+      photos.length = 0;
+      t = 0;
+    }
+    photos.push(...added);
   }
   loading = false;
   message.textContent = failed
@@ -141,10 +196,13 @@ function move(i, j) {
   timeline();
 }
 function timeline() {
+  const sampleMode = isSample();
+  strip.classList.toggle("sample-grid", sampleMode);
   strip.replaceChildren();
   photos.forEach(({ url, name }, i) => {
     const box = document.createElement("div"),
       img = new Image();
+    if (sampleMode) box.className = "sample-tile";
     img.src = url;
     img.alt = name;
     img.title = name;
@@ -165,27 +223,37 @@ function timeline() {
       t = i * speed.value;
       draw();
     };
-    box.append(img, document.createElement("br"));
-    for (const [text, label, j] of [
-      ["←", "Move earlier", i - 1],
-      ["→", "Move later", i + 1],
-      ["×", "Remove", null],
-    ]) {
-      const btn = document.createElement("button");
-      btn.textContent = text;
-      btn.ariaLabel = label + " " + name;
-      btn.disabled = j < 0 || j >= photos.length;
-      btn.onclick = () => move(i, j);
-      box.append(btn);
+    if (sampleMode) {
+      const badge = document.createElement("span");
+      badge.className = "tile-num";
+      badge.textContent = String(i + 1);
+      box.append(img, badge);
+    } else {
+      box.append(img, document.createElement("br"));
+      for (const [text, label, j] of [
+        ["←", "Move earlier", i - 1],
+        ["→", "Move later", i + 1],
+        ["×", "Remove", null],
+      ]) {
+        const btn = document.createElement("button");
+        btn.textContent = text;
+        btn.ariaLabel = label + " " + name;
+        btn.disabled = j < 0 || j >= photos.length;
+        btn.onclick = () => move(i, j);
+        box.append(btn);
+      }
     }
     strip.append(box);
   });
-  hint.textContent = photos.length
-    ? "Drag to reorder or select a photo to preview."
-    : "Try 10–15 photos for a short recap.";
+  hint.textContent = sampleMode
+    ? "Sample preview — click any color or press Play. Add 10–15 photos to replace it."
+    : photos.length
+      ? "Drag to reorder or select a photo to preview."
+      : "Try 10–15 photos for a short recap.";
   update();
 }
 function update() {
+  const sampleMode = isSample();
   const [x, y] = format.value.split(":").map(Number),
     unit = quality.value / Math.min(x, y);
   w = canvas.width = x * unit;
@@ -206,6 +274,10 @@ function update() {
     exportBtn.disabled =
       loading || !photos.length;
   empty.hidden = !!photos.length;
+  sampleBadge.hidden = !sampleMode;
+  dropBar.hidden = !sampleMode;
+  clearPhotos.hidden = !photos.length;
+  sampleBtn.hidden = !!photos.length;
   draw();
 }
 settings.oninput = () => {
@@ -236,7 +308,12 @@ function layer(i, scale = 1, offset = 0, opacity = 1) {
   ctx.restore();
 }
 // Shrink the entire previous composition, including its inset photos.
-const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+const corners = [
+  [-1, -1],
+  [1, -1],
+  [1, 1],
+  [-1, 1],
+];
 function stack(index, progress, depth = 0) {
   layer(index, zoom.checked ? 1 + 0.12 * (1 - progress) : 1);
   if (!index || depth === 3) return;
@@ -558,4 +635,11 @@ document.onvisibilitychange = () => {
     else stop();
   }
 };
-update();
+clearPhotos.onclick = () => {
+  stop();
+  photos.length = 0;
+  t = 0;
+  timeline();
+};
+sampleBtn.onclick = () => loadSample();
+loadSample();

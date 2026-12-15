@@ -11,7 +11,14 @@
   --bg: #0b0b0d;
   --blue: #2563eb;
   --blue-hover: #1d4ed8;
-  accent-color: var(--blue);
+  --pink: #ed3b94;
+  --pink-hover: #d62d81;
+  --teal: #379a93;
+  --coral: #ff6a3d;
+  --gold: #f7c933;
+  --sky: #3daefa;
+  --green: #82c545;
+  accent-color: var(--pink);
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
 }
@@ -19,7 +26,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: #f5f5f5;
-  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 .skip {
@@ -87,7 +99,7 @@ body {
   color: #fff;
 }
 .topbar nav a[aria-current="page"] {
-  background: #203b85;
+  background: var(--pink);
   color: #fff;
 }
 .topbar small {
@@ -120,7 +132,12 @@ select,
   background: var(--raised);
   border: var(--line);
   border-radius: 6px;
-  font: 500 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font:
+    500 14px system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   color: inherit;
   padding: 9px 12px;
   min-width: 0;
@@ -152,6 +169,9 @@ select:hover {
 #download:hover {
   background: var(--blue-hover);
   color: #fff;
+}
+.accent-year {
+  color: var(--pink);
 }
 #download {
   display: inline-block;
@@ -230,6 +250,12 @@ dialog {
   border-radius: 12px;
   padding: 20px;
   min-width: 0;
+}
+.editor {
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
 }
 article,
 label {
@@ -310,10 +336,99 @@ hr {
 .pair label {
   margin-top: 0;
 }
+.preview-meta,
+.timeline-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sample-badge {
+  background: var(--teal);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.drop-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px dashed var(--pink);
+  background: var(--raised);
+  color: #fff;
+  text-align: left;
+}
+.drop-bar:hover {
+  background: #202024;
+  border-color: var(--gold);
+}
+.drop-pill {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--pink);
+  color: #fff;
+}
+.drop-bar:hover .drop-pill {
+  background: var(--pink-hover);
+}
 #strip {
   display: flex;
   gap: 10px;
   overflow: auto;
+}
+#strip.sample-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  overflow: visible;
+  margin-bottom: 10px;
+}
+#strip.sample-grid .sample-tile {
+  position: relative;
+  margin: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease;
+}
+#strip.sample-grid .sample-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px #0008;
+}
+#strip.sample-grid .sample-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tile-num {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: #0007;
+  color: #fff;
+  pointer-events: none;
 }
 #strip img {
   width: 110px;
@@ -372,6 +487,7 @@ dialog::backdrop {
 
 /* Content below the editor: crawlable explanation, steps and FAQ */
 .content {
+  background: none;
   border-top: var(--line);
   padding: 0;
   border-radius: 0;
@@ -422,6 +538,18 @@ dialog::backdrop {
   font-weight: 700;
   font-size: 13px;
   margin-bottom: 10px;
+}
+.steps li:nth-child(1)::before {
+  background: var(--pink);
+}
+.steps li:nth-child(2)::before {
+  background: var(--coral);
+}
+.steps li:nth-child(3)::before {
+  background: var(--teal);
+}
+.steps li:nth-child(4)::before {
+  background: var(--blue);
 }
 .content details {
   border: var(--line);
@@ -542,6 +670,12 @@ dialog::backdrop {
   }
   #stage {
     height: 315px;
+  }
+  #strip.sample-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .drop-bar {
+    flex-wrap: wrap;
   }
   button,
   select {

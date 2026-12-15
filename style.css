@@ -520,14 +520,22 @@ dialog::backdrop {
   }
 }
 
-/* Demo poster shown in the preview before any photos are added */
-.demo #empty {
-  display: none;
+#empty {
+  display: grid;
+  gap: 6px;
+  place-items: center;
+  padding: 16px;
 }
+#artwork {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+/* Before any photo is added the whole preview opens the file picker */
 #stage.demo {
   border-style: solid;
   cursor: pointer;
-}
-#stage.demo canvas {
-  display: block;
 }

@@ -106,14 +106,10 @@ async function add(list) {
   message.textContent = failed
     ? failed + " files could not be read. Try JPEG or PNG."
     : "";
-  if (photos.length) {
-    forgetPoster();
-    posterShown = false;
-    stage.classList.remove("demo");
-  }
+  if (photos.length) stage.classList.remove("demo");
   timeline();
 }
-// Downscale any drawable image (a photo, or a generated demo frame) to a
+// Downscale any drawable image (a photo) to a
 // working canvas plus a small timeline thumbnail.
 function makePhoto(source) {
   const scale = Math.min(1, 2400 / Math.max(source.width, source.height));
@@ -207,7 +203,7 @@ function update() {
     seek.disabled =
     exportBtn.disabled =
       loading || !photos.length;
-  empty.hidden = !!(photos.length || showPoster());
+  empty.hidden = !!photos.length;
   draw();
 }
 settings.oninput = () => {
@@ -273,10 +269,12 @@ function draw() {
   clock.textContent = stamp(t) + " / " + stamp(total());
   if (!photos.length) {
     captions.forEach((c) => (c.handle.hidden = true));
-    showPoster();
-    demoDraw(ctx);
+    stage.classList.add("demo");
+    ctx.clearRect(0, 0, w, h);
+    canvas.hidden = true;
     return;
   }
+  stage.classList.remove("demo");
   const pos = Math.min(photos.length - 0.000001, t / speed.value),
     i = Math.floor(pos),
     p = pos - i;
@@ -367,130 +365,6 @@ document.getElementById("resetPositions").onclick = () => {
   }
   draw();
 };
-// Demo poster: until real photos are added, the preview shows one generated
-// sample frame ("a 2026 memory") so first-time visitors see the editor at work.
-// Optional preview only: if this block is missing, the empty state still works.
-// ?poster=0… picks a frame; adding photos turns the poster off for this visit.
-var posterData = {
-  "photos": [
-    {"cap": "March", "sky": ["#f3b3a0", "#8f4b7a"], "ground": "#1d2b4a", "accent": "#ffd9a0"},
-    {"cap": "April", "sky": ["#fbd3e0", "#c76d99"], "ground": "#2a2235", "accent": "#ffffff"},
-    {"cap": "June", "sky": ["#ffe29a", "#f59e5b"], "ground": "#4a2c18", "accent": "#ffffff"},
-    {"cap": "August", "sky": ["#5fd1d6", "#1f7a8c"], "ground": "#e9cf9a", "accent": "#ffd166"},
-    {"cap": "October", "sky": ["#ffb26b", "#b5521f"], "ground": "#3a2114", "accent": "#fff3c4"},
-    {"cap": "December", "sky": ["#0b1026", "#3b1d5c"], "ground": "#05060d", "accent": "#ffd60a"}
-  ]
-};
-const posterKey = "my2026inpictures:poster:v1";
-const memory = posterData ? posterData.photos[0] : null;
-function forgetPoster() {
-  try {
-    sessionStorage.setItem(posterKey, "off");
-  } catch {}
-}
-function paintMemory(c, frameW, frameH, { cap, sky, ground, accent }) {
-  const W = Math.round(frameW * 0.46),
-    H = Math.round(frameH * 0.5),
-    x0 = (frameW - W) / 2,
-    y0 = (frameH - H) / 2;
-  c.save();
-  c.translate(x0, y0);
-  c.beginPath();
-  c.roundRect(0, 0, W, H, Math.min(W, H) * 0.06);
-  c.clip();
-  const g = c.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, sky[0]);
-  g.addColorStop(1, sky[1]);
-  c.fillStyle = g;
-  c.fillRect(0, 0, W, H);
-  if (ground) {
-    c.fillStyle = ground;
-    c.beginPath();
-    c.moveTo(0, H);
-    c.lineTo(0, H * 0.72);
-    c.lineTo(W * 0.3, H * 0.58);
-    c.lineTo(W * 0.58, H * 0.74);
-    c.lineTo(W, H * 0.6);
-    c.lineTo(W, H);
-    c.fill();
-  }
-  c.fillStyle = accent;
-  c.beginPath();
-  c.arc(W * 0.74, H * 0.26, H * 0.09, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = "#000a";
-  c.beginPath();
-  c.roundRect(W * 0.07, H * 0.8, W * 0.3, H * 0.1, H * 0.05);
-  c.fill();
-  c.fillStyle = "#fff";
-  c.font = `600 ${Math.round(H * 0.06)}px system-ui, sans-serif`;
-  c.textAlign = "left";
-  c.fillText("2026", W * 0.1, H * 0.87);
-  c.textAlign = "right";
-  c.fillText(cap, W * 0.93, H * 0.87);
-  c.restore();
-}
-function demoPhoto() {
-  const frame = document.createElement("canvas");
-  frame.width = 1600;
-  frame.height = 1200;
-  paintMemory(frame.getContext("2d"), frame.width, frame.height, memory);
-  return makePhoto(frame);
-}
-const posterPhoto = memory ? demoPhoto() : null;
-stage.addEventListener("click", (e) => {
-  if (stage.classList.contains("demo") && !e.target.closest("button"))
-    files.click();
-});
-const demoSlots = memory ? Array.from({ length: 4 }, () => posterPhoto) : [];
-var posterShown = false;
-// `live` is the intent (paint on the demo stack); "off" only suppresses the
-// paint, so the flag never desyncs from what is on screen.
-function showPoster() {
-  const list = posterData.photos;
-  if (posterShown) return true;
-  if (!posterPhoto) return false;
-  const q = new URLSearchParams(location.search).get("poster");
-  const index = q === null ? 0 : (Math.abs(parseInt(q, 10)) || 0) % list.length;
-  demoSlots[0] = index
-    ? (() => {
-        const c = document.createElement("canvas");
-        c.width = 1600;
-        c.height = 1200;
-        paintMemory(c.getContext("2d"), c.width, c.height, list[index]);
-        return makePhoto(c);
-      })()
-    : posterPhoto;
-  let off = false;
-  try {
-    off = sessionStorage.getItem(posterKey) === "off";
-  } catch {}
-  posterShown = true;
-  stage.classList.toggle("demo", !off);
-  for (const c of captions) c.handle.hidden = off;
-  return !off;
-}
-
-// The sample frame the preview shows before any photo is added: the real
-// frame is drawn if the layout is on screen, otherwise a thumbnail is used.
-function demoDraw(target) {
-  const frame = demoSlots[0] || posterPhoto;
-  if (!frame) return false;
-  // Paint the full-resolution frame once; later resizes are covered by
-  // the image being stretched with CSS to whatever size the preview becomes.
-  if (!demoSlots.drawn) {
-    target.fillStyle = "#111114";
-    target.fillRect(0, 0, w, h);
-    const image = frame.picture,
-      scale = Math.max(w / image.width, h / image.height);
-    const dw = image.width * scale,
-      dh = image.height * scale;
-    target.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
-    demoSlots.drawn = true;
-  }
-  if (target === ctx) target.canvas.removeAttribute("hidden");
-  return true;
-}
 function videoRect() {
   const scale = Math.min(canvas.clientWidth / w, canvas.clientHeight / h);
   const width = w * scale,
@@ -680,9 +554,4 @@ document.onvisibilitychange = () => {
     else stop();
   }
 };
-// Always try to paint: the first render runs before the poster API exists.
-try {
-  update();
-} catch (error) {
-  console.error(error);
-}
+update();

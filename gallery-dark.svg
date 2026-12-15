@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 612" fill="none">
+  <title>Gallery placeholder — dark mode</title>
+  <g fill="#B0B0B0">
+    <path d="M445 234h5a9 9 0 0 1 9 9v170a9 9 0 0 1-9 9H206a9 9 0 0 1-9-9v-5h234a14 14 0 0 0 14-14z"/>
+    <path d="M423 212h5a9 9 0 0 1 9 9v170a9 9 0 0 1-9 9H184a9 9 0 0 1-9-9v-5h234a14 14 0 0 0 14-14z"/>
+    <path fill-rule="evenodd" d="M163 190h242a10 10 0 0 1 10 10v168a10 10 0 0 1-10 10H163a10 10 0 0 1-10-10V200a10 10 0 0 1 10-10zm12 13a9 9 0 0 0-9 9v130l69-81q5-6 10 0l62 67 39-29q5-4 9 0l47 44V212a9 9 0 0 0-9-9z"/>
+    <circle cx="306" cy="251" r="22"/>
+  </g>
+</svg>

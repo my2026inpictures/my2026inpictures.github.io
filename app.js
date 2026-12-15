@@ -69,7 +69,18 @@ const stamp = (s) =>
   [Math.floor(s / 60), Math.floor(s % 60)]
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
-// The top navigation links to the page sections below the editor.
+// Give quick taps and keyboard activation the same feedback without
+// delaying the action or changing the layout.
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button, #download, #strip img");
+  if (!button?.animate || reducedMotion.matches) return;
+  button.animate(
+    [{ scale: "1" }, { scale: "0.965", offset: 0.32 }, { scale: "1" }],
+    { duration: 210, easing: "ease-out" },
+  );
+}, true);
+
 document.querySelectorAll("[data-panel]").forEach((button) => {
   button.onclick = () => {
     stop();
